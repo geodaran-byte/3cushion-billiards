@@ -221,3 +221,29 @@ vm.runInContext(`
  console.log('EFFECTS OK: cue, ball, rail samples cached; volume, mute, preview, persistence, actual shot/impact dispatch');
 }
 `,sandbox);
+
+// V0.7.7: running and check english depend on cushion approach, not fixed tip side.
+vm.runInContext(`
+{
+ assert.equal(railSpinLabel(.4,2,1,-1),'정회전');
+ assert.equal(railSpinLabel(.4,2,-1,-1),'역회전');
+ assert.equal(railSpinLabel(-.4,2,1,-1),'역회전');
+ assert.equal(railSpinLabel(.4,3,1,1),'역회전');
+ assert.equal(railSpinLabel(.4,0,-1,1),'역회전');
+ assert.equal(railSpinLabel(.4,1,1,1),'정회전');
+ assert.equal(railSpinLabel(.4,2,0,-1),'측회전');
+ $('mode').value='local';reset();balls=cloneLayout([{x:1420,y:710},{x:2500,y:1200},{x:2700,y:1000}]);turn=0;
+ spinX=.4;spinY=.3;angle=-Math.PI/4;drawTip();assert.equal($('tipname').textContent,'밀어치기 · 정회전');
+ angle=-3*Math.PI/4;draw();assert.equal($('tipname').textContent,'밀어치기 · 역회전');
+ spinX=-.4;drawTip();assert.equal($('tipname').textContent,'밀어치기 · 정회전');
+ spinY=0;spinX=0;drawTip();assert.equal($('tipname').textContent,'중앙 당점');
+ let q=defaultPractice('back1');balls=q.bs;angle=q.a;spinX=q.sx;spinY=q.sy;$('power').value=q.p;
+ assert(aimedContact());$('guide').checked=false;clearPrediction();assert(!canDrawGuide());assert(canCalculatePrediction());
+ prediction=simulateForecast(makeShot(balls,turn,angle,q.p,spinX,spinY));predictKey=planKey(turn,angle,q.p,spinX,spinY);
+ const clip=clippedForecast(prediction),label=firstRailSpinLabel(spinX,clip.contacts,clip.path);assert(['정회전','역회전'].includes(label));draw();assert($('tipname').textContent.includes(label));assert(!canDrawGuide());
+ assert(touchLabel({x:spinX,y:spinY},{events:clip.contacts,path:clip.path}).includes(label));
+ clearPrediction();draw();assert($('tipname').textContent.includes('측회전'));
+ $('guide').checked=true;reset();
+ console.log('SPIN TERMS OK: mirrored shots, all four cushions, flipped side english, perpendicular fallback, object-first with guide OFF, replay terminology');
+}
+`,sandbox);

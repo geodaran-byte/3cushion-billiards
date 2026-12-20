@@ -48,3 +48,43 @@ prediction=f;predictKey=planKey(turn,q.a,q.p,q.x,q.y);
 aiPlan=null;shoot(q.a,q.p,q.x,q.y);assert.equal(shot.forecast,f);
 drawMatchForecast();console.log('Match guide: predicts ball/rail collisions, both cue balls, remaining path, toggle, parity OK.');
 `,sandbox);
+
+// Guide rendering limits must stop at the earliest enabled criterion,
+// preserve the full simulation, and restart the display horizon at live position.
+vm.runInContext(`
+{
+const sample={cue:0,trace:[
+ {x:0,y:0,t:0},{x:1000,y:0,t:1},{x:1000,y:1000,t:2},
+ {x:0,y:1000,t:3},{x:0,y:2000,t:4},{x:1000,y:2000,t:5}
+],railHits:[{x:1000,y:0,t:1},{x:0,y:1000,t:3}],contactHits:[{x:1000,y:1000,t:2,obj:2},{x:0,y:2000,t:4,obj:1}]};
+const original=JSON.stringify(sample),last=p=>p.path[p.path.length-1];
+let clip=clippedForecast(sample,null,{rails:1,hits:0,distance:0});
+assert.equal(clip.reason,'rail');assert.deepEqual(last(clip),sample.railHits[0]);
+clip=clippedForecast(sample,null,{rails:0,hits:1,distance:0});
+assert.equal(clip.reason,'hit');assert.equal(clip.endTime,2);
+clip=clippedForecast(sample,null,{rails:2,hits:1,distance:0});
+assert.equal(clip.reason,'hit');
+clip=clippedForecast(sample,null,{rails:2,hits:2,distance:1500});
+assert.equal(clip.reason,'distance');assert.equal(clip.travel,1500);assert.equal(last(clip).x,1000);assert.equal(last(clip).y,500);assert.equal(clip.endTime,1.5);
+clip=clippedForecast(sample,null,{rails:0,hits:0,distance:0});
+assert.equal(clip.reason,'stop');assert.equal(clip.endTime,5);assert.equal(clip.travel,5000);
+const live={t:1.5,cue:0,bs:[{x:1000,y:500}]};
+clip=clippedForecast(sample,live,{rails:1,hits:0,distance:0});
+assert.equal(clip.reason,'rail');assert.equal(clip.endTime,3);assert.equal(clip.travel,1500);
+clip=clippedForecast(sample,live,{rails:0,hits:0,distance:750});
+assert.equal(clip.reason,'distance');assert.equal(last(clip).x,750);assert.equal(last(clip).y,1000);assert.equal(clip.travel,750);
+assert.equal(JSON.stringify(sample),original);
+const qp=defaultPractice('back1'),real=simulateForecast(makeShot(qp.bs,0,qp.a,qp.p,qp.sx,qp.sy));
+clip=clippedForecast(real,null,{rails:1,hits:0,distance:0});
+assert.equal(clip.reason,'rail');assert.equal(clip.endTime,real.railHits[0].t);
+clip=clippedForecast(real,null,{rails:0,hits:2,distance:0});
+assert.equal(clip.reason,'hit');assert.equal(clip.endTime,real.contactHits[1].t);
+clip=clippedForecast(real,null,{rails:0,hits:0,distance:1000});
+assert.equal(clip.reason,'distance');assert(Math.abs(clip.travel-1000)<.001);
+assert(real.point);assert.deepEqual(guideLimits(),{rails:3,hits:2,distance:6000});
+$('guideRails').value='4';$('guideHits').value='0';$('guideDistance').value='3000';
+assert.deepEqual(guideLimits(),{rails:4,hits:0,distance:3000});
+$('guideRails').value='invalid';assert.equal(guideLimits().rails,3);
+console.log('Guide limits: exact rail/hit cutoff, cumulative distance, earliest condition, remaining horizon, unlimited, unchanged simulation OK.');
+}
+`,sandbox);

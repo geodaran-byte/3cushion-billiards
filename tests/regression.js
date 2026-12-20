@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8'),scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 const dashedCalls=[],overlapLabels=[];const ctx=new Proxy({fillText:(t,...args)=>{if(String(t).startsWith("두께 "))overlapLabels.push(t)},setLineDash:v=>dashedCalls.push(Array.from(v)),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})});
 const elements={};const elem=id=>elements[id]||=( {id,value:{mode:'ai',power:'24',level:'normal',goal:'10',drill:'five50'}[id]||'',textContent:'',checked:['guide','practiceGuide','practiceActual'].includes(id),classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},getContext:()=>ctx,getBoundingClientRect:()=>({left:0,top:0,width:760,height:405}),showModal(){this.open=true},close(){this.open=false}});
-const sandbox={console,document:{getElementById:elem,addEventListener(){},documentElement:{}},requestAnimationFrame(){},setTimeout(fn){return 1},clearTimeout(){},window:{},atob:s=>Buffer.from(s,'base64').toString('binary'),Math,performance,assert,dashedCalls,overlapLabels};
+const sandbox={console,document:{getElementById:elem,addEventListener(){},documentElement:{}},requestAnimationFrame(){},setTimeout(fn){return 1},clearTimeout(){},window:{},atob:s=>Buffer.from(s,"base64").toString("binary"),Math,performance,assert,dashedCalls,overlapLabels};
 vm.createContext(sandbox);vm.runInContext(scripts.join('\n'),sandbox);vm.runInContext(`
 assert.equal(mode,'ai');assert($('practiceBtn').hidden);draw();assert.equal($('playerLabel').textContent,'나');
 for(const id of Object.keys(drills)){
@@ -195,43 +195,29 @@ vm.runInContext(`
 
  // Success sound is not a ball impact, and triggers only on the first
  // transition to a valid three-cushion score in the actual live step.
- const cheer=scoreVoiceWave();assert(cheer.length>8000&&cheer.length<12000);assert(cheer.every(Number.isFinite));assert(Math.max(...cheer.map(Math.abs))>.8&&Math.max(...cheer.map(Math.abs))<.87);assert.equal(scoreSample.sampleRate,16000);
- const chimeCount=()=>played.filter(x=>x.buffer===scoreSample).length;
- let count=chimeCount();$('testScore').onclick();assert.equal(chimeCount(),count+1);
- $('mute').checked=true;saveAudioPrefs();assert($('testScore').disabled);count=chimeCount();playScoreSound();assert.equal(chimeCount(),count);
- $('mute').checked=false;$('volume').value='0';saveAudioPrefs();assert($('testScore').disabled);playScoreSound();assert.equal(chimeCount(),count);
+ const crowd=scoreCrowdWave();assert.equal(SCORE_PCM_RATE,22050);assert.equal(crowd.length,59536);assert.equal(crowd[0],0);assert.equal(crowd.at(-1),0);assert(crowd.every(Number.isFinite));const peak=Math.max(...crowd.map(Math.abs));assert(peak>.95&&peak<.98);assert.equal(scoreSample.sampleRate,SCORE_PCM_RATE);assert.equal(scoreSample.length,crowd.length);assert(crowd.slice(22050,44000).some(x=>Math.abs(x)>.15));
+ const crowdCount=()=>played.filter(x=>x.buffer===scoreSample).length;
+ let count=crowdCount();$('testScore').onclick();assert.equal(crowdCount(),count+1);
+ $('mute').checked=true;saveAudioPrefs();assert($('testScore').disabled);count=crowdCount();playScoreSound();assert.equal(crowdCount(),count);
+ $('mute').checked=false;$('volume').value='0';saveAudioPrefs();assert($('testScore').disabled);playScoreSound();assert.equal(crowdCount(),count);
  $('volume').value='70';saveAudioPrefs();assert(!$('testScore').disabled);
  // Known scoring layouts, for both the white and yellow cue balls.
  for(let cue of [0,1]){
   let q=defaultPractice('back1'),layout=q.bs.map(b=>({...b}));if(cue===1)[layout[0],layout[1]]=[layout[1],layout[0]];
-  let scoring=makeShot(layout,cue,q.a,q.p,q.sx,q.sy),count=chimeCount(),tScore=-1;
-  while(!scoring.done){let before=scoring.point;stepLiveShot(scoring);if(!before&&scoring.point){assert.equal(chimeCount(),count+1);tScore=scoring.t}else assert.equal(chimeCount(),count+(tScore>=0?1:0))}
-  assert(scoring.point);assert(tScore>0&&tScore<scoring.t);assert.equal(chimeCount(),count+1);
-  stepLiveShot(scoring);assert.equal(chimeCount(),count+1);
-  let preview=makeShot(layout,cue,q.a,q.p,q.sx,q.sy),previous=chimeCount();while(!preview.done)physics(preview);assert(preview.point);assert.equal(chimeCount(),previous);
+  let scoring=makeShot(layout,cue,q.a,q.p,q.sx,q.sy),count=crowdCount(),tScore=-1;
+  while(!scoring.done){let before=scoring.point;stepLiveShot(scoring);if(!before&&scoring.point){assert.equal(crowdCount(),count+1);tScore=scoring.t}else assert.equal(crowdCount(),count+(tScore>=0?1:0))}
+  assert(scoring.point);assert(tScore>0&&tScore<scoring.t);assert.equal(crowdCount(),count+1);
+  stepLiveShot(scoring);assert.equal(crowdCount(),count+1);
+  let preview=makeShot(layout,cue,q.a,q.p,q.sx,q.sy),previous=crowdCount();while(!preview.done)physics(preview);assert(preview.point);assert.equal(crowdCount(),previous);
  }
- let miss=makeShot(fresh(),0,0,5),beforeChimes=chimeCount();while(!miss.done)stepLiveShot(miss);assert(!miss.point);assert.equal(chimeCount(),beforeChimes);
+ let miss=makeShot(fresh(),0,0,5),beforeCheers=crowdCount();while(!miss.done)stepLiveShot(miss);assert(!miss.point);assert.equal(crowdCount(),beforeCheers);
  // Two object balls without enough cushions are not a score.
  let direct=makeShot([{x:500,y:700},{x:900,y:700},{x:1300,y:700}],0,0,5);direct.mask=2;direct.rails=2;direct.bs[0].x=1300-DIAM;direct.bs[0].vx=200;resolveImpact(direct,{type:2,i:0,j:2},sound);assert(!direct.point);
- assert.equal(chimeCount(),beforeChimes);
- // Replay advances recorded state but must not play a new scoring chime.
+ assert.equal(crowdCount(),beforeCheers);
+ // Replay advances recorded state but must not play a new crowd cheer.
  $('mode').value='local';reset();let q=defaultPractice('back1');balls=q.bs;turn=0;shoot(q.a,q.p,q.sx,q.sy);
- while(!shot.done){let c=shot.contactHits.length,r=shot.rails;stepLiveShot(shot);sampleReplay(shot,c!==shot.contactHits.length||r!==shot.rails)}finish();let recorded=chimeCount();openReplay();setReplayTime(replayView.rec.duration);closeReplay();assert.equal(chimeCount(),recorded);
-
- // Korean female voice preference, prompt fallback on unsupported/failed
- // speech, and suppression of duplicate speech after a native start.
- const female={lang:'ko-KR',name:'Microsoft SunHi Online (Natural)',localService:false},localFemale={lang:'ko-KR',name:'Yuna',localService:true},male={lang:'ko-KR',name:'Male Korean',localService:true};
- assert.equal(koreanFemaleVoice([male,female,localFemale]),localFemale);assert.equal(koreanFemaleVoice([male]),null);
- let nativeSpoken=[],cancelled=0;
- window.SpeechSynthesisUtterance=class {constructor(text){this.text=text}};
- window.speechSynthesis={getVoices:()=>[male,female],speak:u=>nativeSpoken.push(u),cancel:()=>cancelled++};
- let initial=chimeCount();playScoreSound();assert.equal(nativeSpoken.length,1);assert.equal(nativeSpoken[0].text,'나이스!');assert.equal(nativeSpoken[0].voice,female);assert.equal(nativeSpoken[0].lang,'ko-KR');assert.equal(chimeCount(),initial);
- nativeSpoken[0].onerror();assert.equal(chimeCount(),initial+1);nativeSpoken[0].onerror();assert.equal(chimeCount(),initial+1);
- playScoreSound();nativeSpoken[1].onstart();nativeSpoken[1].onerror();assert.equal(chimeCount(),initial+1);
- playScoreSound();$('mute').checked=true;saveAudioPrefs();assert.equal(scoreSpeech,null);nativeSpoken[2].onerror();assert.equal(chimeCount(),initial+1);
- $('mute').checked=false;saveAudioPrefs();window.speechSynthesis.getVoices=()=>[male];playScoreSound();assert.equal(chimeCount(),initial+2);
- window.speechSynthesis=null;window.SpeechSynthesisUtterance=null;
- console.log('SCORE VOICE OK: cached female voice, Korean voice preference, unsupported/error fallback, no double-play, both cue colors, actual valid score, mute and replay');
+ while(!shot.done){let c=shot.contactHits.length,r=shot.rails;stepLiveShot(shot);sampleReplay(shot,c!==shot.contactHits.length||r!==shot.rails)}finish();let recorded=crowdCount();openReplay();setReplayTime(replayView.rec.duration);closeReplay();assert.equal(crowdCount(),recorded);
+ console.log('SCORE CROWD OK: real CC0 crowd cheer and applause, cached PCM, both cue colors, exact valid-score transition, no failed shots/preview/replay sound, respects volume and mute');
  console.log('EFFECTS OK: cue, ball, rail samples cached; volume, mute, preview, persistence, actual shot/impact dispatch');
 }
 `,sandbox);

@@ -158,16 +158,40 @@ vm.runInContext(`
   createBuffer(ch,n,rate){bufCount++;const data=new Float32Array(n);return {length:n,sampleRate:rate,getChannelData:()=>data}}
   createBufferSource(){let s={playbackRate:{value:1},connect(target){this.target=target},disconnect(){},start(){played.push({buffer:this.buffer,gain:this.target.gain.value,rate:this.playbackRate.value})}};return s}
  };
- $('volume').value='70';$('mute').checked=false;enableAudio();assert.equal(bufCount,9);assert.equal(audio.state,'running');assert(Math.abs(audioMaster.gain.value-.616)<1e-9);
+ $('volume').value='70';$('mute').checked=false;enableAudio();assert.equal(bufCount,12);assert.equal(audio.state,'running');assert(Math.abs(audioMaster.gain.value-.616)<1e-9);
  sound('cue',1200);sound('ball',6000);sound('rail',2500);
  assert.equal(played.length,3);assert(audioSamples.cue.includes(played[0].buffer));assert(audioSamples.ball.includes(played[1].buffer));assert(audioSamples.rail.includes(played[2].buffer));
  $('mute').checked=true;saveAudioPrefs();assert.equal(audioMaster.gain.value,0);sound('cue',7000);assert.equal(played.length,3);
  $('mute').checked=false;$('volume').value='35';saveAudioPrefs();assert(Math.abs(audioMaster.gain.value-.308)<1e-9);$('volume').value='70';initAudioPrefs();assert.equal(Number($('volume').value),35);
- $('testRail').onclick();assert.equal(played.length,4);assert(audioSamples.rail.includes(played[3].buffer));assert.equal(bufCount,9,'sample cache');
+ $('testRail').onclick();assert.equal(played.length,4);assert(audioSamples.rail.includes(played[3].buffer));assert.equal(bufCount,12,'sample cache');
  $('mode').value='local';reset();balls=[{x:400,y:700},{x:2700,y:1300},{x:1000,y:700}];turn=0;
  const oldCount=played.length;shoot(0,45,0,0);assert(shot.cueVisual&&shot.cueVisual.x===400);assert(audioSamples.cue.includes(played[oldCount].buffer));
  while(!shot.done){physics(shot,DT,sound)}
- assert(played.slice(oldCount+1).some(x=>audioSamples.ball.includes(x.buffer)));finish();
+ assert.equal(played.slice(oldCount+1).filter(x=>audioSamples.firstBall.includes(x.buffer)).length,1);finish();
+ const first=impactWave('firstBall',48000,1);assert(first.every(Number.isFinite));assert(Math.max(...first.map(Math.abs))<.9);
+ for(const f of [100,600,2500,4200,8400]){
+  assert(impactGain('firstBall',f)/impactGain('ball',f)>1.55);assert(impactGain('firstBall',f)/impactGain('ball',f)<1.65);
+  assert(impactGain('firstBall',f)*.88*.88<1,'single voice headroom at 100% volume');
+ }
+ const previewBefore=played.length;$('testBall').onclick();assert.equal(played.length,previewBefore+1);assert(audioSamples.firstBall.includes(played.at(-1).buffer));
+ // Actual first-cue contact, including rail-first shots, and ordinary later contacts.
+ for(const id of ['back1','front1','big1','five50']){
+  const q=defaultPractice(id),s=makeShot(q.bs,0,q.a,q.p,q.sx,q.sy),events=[];
+  while(!s.done)physics(s,DT,(kind,force,firstCue)=>events.push({kind,force,firstCue}));
+  const ballEvents=events.filter(e=>e.kind==='ball');
+  if(s.mask){assert.equal(ballEvents.filter(e=>e.firstCue).length,1,id);assert(ballEvents[0].firstCue,id);assert(ballEvents.slice(1).every(e=>!e.firstCue),id)}
+  assert(events.filter(e=>e.kind==='rail').every(e=>!e.firstCue),id);
+ }
+ // Non-cue object collision must not trigger first-object audio.
+ const events=[],s=makeShot([{x:500,y:300},{x:1200,y:700},{x:1200+2*R,y:700}],0,0,5,0,0);
+ s.bs[1].vx=900;s.bs[1].vy=0;s.bs[2].vx=0;s.bs[2].vy=0;
+ resolveImpact(s,{type:2,i:1,j:2},(kind,force,firstCue)=>events.push({kind,firstCue}));
+ assert.deepEqual(events,[{kind:'ball',firstCue:false}]);assert.equal(s.mask,0);
+ // First contact for yellow cue and subsequent contact receive different samples.
+ let yellow=makeShot([{x:1000,y:700},{x:400,y:700},{x:2700,y:1300}],1,0,45,0,0),yellowEvents=[];
+ while(!yellow.done)physics(yellow,DT,(kind,force,firstCue)=>yellowEvents.push({kind,firstCue}));
+ assert.equal(yellowEvents.filter(e=>e.kind==='ball'&&e.firstCue).length,1);
+ console.log('FIRST OBJECT IMPACT OK: one accent per shot, both cue colors, rail and object-only contacts retain ordinary sounds, headroom, preview');
  console.log('EFFECTS OK: cue, ball, rail samples cached; volume, mute, preview, persistence, actual shot/impact dispatch');
 }
 `,sandbox);

@@ -161,3 +161,56 @@ assert(displacements[0]<-100&&displacements[2]>100&&displacements[0]<displacemen
 }
 
 `)(assert);
+
+// V0.7.8: cloth side-spin drag and bounded elastic cushion recovery.
+// Reverse and running spin are defined relative to the cushion tangent.
+new Function('assert',engine+`
+{
+ const make=(z,vx=600,vy=-1200)=>({x:500,y:R,vx,vy,qx:vx,qy:vy,z});
+ const z=600,b=make(z),m=motion({...b,vx:700,vy:0,qx:700,qy:0},2,{});
+ const old=decaySpeed(z,195,SPIN_SPEED,2);
+ assert(m.z>0&&m.z<old*.2);
+ assert.equal(motion(b,3,{}).z,0);
+ assert.equal(motion({...b,z:-z},3,{}).z,0);
+ assert(Math.abs(motion({...b,z:-z},2,{}).z+m.z)<1e-9);
+ // A weak check spin can be neutralised/reversed by friction at a cushion,
+ // but strong check spin must survive when the available impulse is limited.
+ const weak=make(600),strong=make(2400),straight=make(0),mirror=make(-600,-600,-1200);
+ const energy=kinetic(weak);cushion(weak,0,1);cushion(strong,0,1);cushion(straight,0,1);cushion(mirror,0,1);
+ assert(weak.z<0&&weak.vx>0&&weak.vx<600&&kinetic(weak)<=energy);
+ assert(strong.z>0&&strong.z<2400&&strong.vx>0&&strong.vx<600);
+ assert(straight.z<0);assert(Math.abs(weak.z+mirror.z)<1e-8&&Math.abs(weak.vx+mirror.vx)<1e-8);
+ // A nearly depleted check-spin at the final cushion does not get forcibly
+ // carried through, and any new spin comes from the contact impulse.
+ const late=make(100,180,-420);const initial=kinetic(late);cushion(late,0,1);assert(late.z<0&&kinetic(late)<=initial);
+ console.log('REVERSE SPIN RELEASE',{oldAfter2s:old,newAfter2s:m.z,weakReversed:weak.z,strongResidual:strong.z,lateReversed:late.z});
+}
+`)(assert);
+
+// Multi-cushion check spin should diminish and may actually become running
+// spin late in a shot, without assuming every check-spin shot must reverse.
+new Function('assert',engine+`
+{
+ const original=cushion;
+ function route(deg,p,sx){
+  let s=makeShot([{x:800,y:760},{x:2750,y:1300},{x:2750,y:140}],0,deg*Math.PI/180,p,sx,.15),hits=[];
+  cushion=function(b,nx,ny){
+   const z=b.z,vt=-ny*b.vx+nx*b.vy,k=nx===1?0:nx===-1?1:ny===1?2:3;
+   const f=original(b,nx,ny);
+   if(b===s.bs[0]&&f>1)hits.push({k,z,out:b.z,vt,t:s.t});
+   return f
+  };
+  try{while(!s.done)physics(s)}finally{cushion=original}
+  return hits
+ }
+ const h=route(-65,55,-.35),later=h[2],g=route(-50,65,-.15),last=g[4];
+ assert(later&&later.z*later.vt<0&&later.out*later.vt>0);
+ assert(last&&last.z*last.vt<0&&last.out*last.vt>0);
+ const strong=route(-60,65,-.65);assert(strong[0].z*strong[0].vt<0&&strong[0].out*strong[0].z>0);
+ console.log('MULTI-CUSHION RELEASE',{third:later,fifth:last,strongFirst:strong[0]});
+ for(const seed of [12345,67890,13579,24680,97531]){
+  const ai=makeSearch(fresh(),1,'normal',seed);while(!ai.next()){}const q=ai.result,s=makeShot(fresh(),1,q.a,q.p,q.x,q.y);while(!s.done)physics(s);assert(s.point,'AI score using new cushion and spin model');
+ }
+ console.log('AI: five seeded normal-level opening searches scored with the new shared engine');
+}
+`)(assert);

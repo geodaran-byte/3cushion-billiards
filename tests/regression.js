@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8'),scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 const dashedCalls=[],overlapLabels=[];const ctx=new Proxy({fillText:(t,...args)=>{if(String(t).startsWith("두께 "))overlapLabels.push(t)},setLineDash:v=>dashedCalls.push(Array.from(v)),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})});
-const elements={};const elem=id=>elements[id]||=( {id,value:{mode:'ai',power:'24',level:'normal',goal:'10',drill:'five50'}[id]||'',textContent:'',style:{},checked:['guide','practiceGuide','practiceActual'].includes(id),classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},getContext:()=>ctx,getBoundingClientRect:()=>({left:0,top:0,width:760,height:405}),showModal(){this.open=true},close(){this.open=false}});
+const elements={};const elem=id=>elements[id]||=( {id,value:{mode:'ai',power:'24',level:'normal',goal:'10',drill:'five50'}[id]||'',textContent:'',checked:['guide','practiceGuide','practiceActual'].includes(id),classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},getContext:()=>ctx,getBoundingClientRect:()=>({left:0,top:0,width:760,height:405}),showModal(){this.open=true},close(){this.open=false}});
 const sandbox={console,document:{getElementById:elem,addEventListener(){},documentElement:{}},requestAnimationFrame(){},setTimeout(fn){return 1},clearTimeout(){},window:{},Math,performance,assert,dashedCalls,overlapLabels};
 vm.createContext(sandbox);vm.runInContext(scripts.join('\n'),sandbox);vm.runInContext(`
 assert.equal(mode,'ai');assert($('practiceBtn').hidden);draw();assert.equal($('playerLabel').textContent,'나');
@@ -93,7 +93,7 @@ assert.equal(replayHistory.length,REPLAY_HISTORY);openReplay();$('replaySelect')
 $('mode').value='local';reset();balls=q.bs;turn=0;shoot(q.a,q.p,q.sx,q.sy);playRecorded();assert.equal(scores[0],1);shoot(0,50,0,0);let stamp=shot.t;openReplay();frame(100);frame(180);assert.equal(shot.t,stamp);closeReplay();frame(260);assert(shot.t>stamp);playRecorded();
 // AI shot timer is deferred while replay is open; review cannot trigger a hidden shot.
 $('mode').value='ai';reset();balls=q.bs;turn=0;shoot(q.a,q.p,q.sx,q.sy);playRecorded();turn=1;aiPlan={a:0,p:55.345,x:-.3,y:.2};openReplay();fireAI(token);assert(pendingAI===token);assert(!shot&&aiPlan);closeReplay();fireAI(token);assert(shot&&shot.cue===1);assert(!aiPlan);
-let aiActual=playRecorded();let aiRec=replayHistory[0];assert.equal(aiRec.cue,1);assert.equal(aiRec.plan.p,55.345);assert.equal(aiRec.who,'준호');
+let aiActual=playRecorded();let aiRec=replayHistory[0];assert.equal(aiRec.cue,1);assert.equal(aiRec.plan.p,55.345);assert.equal(aiRec.who,'AI');
 openReplay();window.confirm=()=>false;restoreReplay();assert(replayView&&mode==='ai');window.confirm=()=>true;restoreReplay();assert(!replayView&&mode==='practice'&&drillId==='free');assert(!shot&&!aiPlan&&!thinking);assert.equal(+$('power').value,55.345);assert.equal(angle,aiRec.plan.a);assert.equal(spinX,aiRec.plan.x);assert.deepEqual(balls.map(b=>[b.x,b.y]),[aiRec.start[1],aiRec.start[0],aiRec.start[2]].map(b=>[b.x,b.y]));assert.equal(stats.attempts,0);assert.equal(replayHistory.length,0);
 console.log('Replay: completed shots, actual sampled positions, all-ball interpolation, collision steps, slow motion, immutable match, AI pause, exact restoration, history cap OK.');
 }
@@ -169,27 +169,5 @@ vm.runInContext(`
  while(!shot.done){physics(shot,DT,sound)}
  assert(played.slice(oldCount+1).some(x=>audioSamples.ball.includes(x.buffer)));finish();
  console.log('EFFECTS OK: cue, ball, rail samples cached; volume, mute, preview, persistence, actual shot/impact dispatch');
-}
-`,sandbox);
-
-// Character selection changes presentation only; covers pose lifecycle, both
-// image rows, preference persistence, hidden local/practice modes and replay.
-vm.runInContext(`
-{
- $('mode').value='ai';reset();assert(!$('aiCharacter').hidden);assert.equal(characterName(),'준호');assert.equal($('characterStatus').textContent,'대기 중');
- $('characterChoice').value='seoyeon';$('characterChoice').onchange();assert.equal(characterName(),'서연');assert.equal($('opponent').textContent,'서연');assert($('characterArt').style.backgroundPosition.endsWith('100%'));
- let bs=JSON.stringify(balls),sc=JSON.stringify(scores);$('showCharacter').checked=false;$('showCharacter').onchange();assert($('aiCharacter').hidden);assert.equal(JSON.stringify(balls),bs);assert.equal(JSON.stringify(scores),sc);
- $('showCharacter').checked=true;$('showCharacter').onchange();assert(!$('aiCharacter').hidden);
- turn=1;thinking=true;update();assert.equal($('characterStatus').textContent,'경로 생각 중');
- thinking=false;aiPlan={a:0,p:40,x:0,y:0};update();assert.equal($('characterStatus').textContent,'조준 중');
- fireAI(token);assert(shot&&shot.cue===1);assert.equal($('characterStatus').textContent,'타격 · 결과 확인 중');
- while(!shot.done)physics(shot);let point=shot.point;finish();assert.equal(characterReaction.pose,point?'score':'miss');assert.equal($('characterStatus').textContent,point?'득점!':'아쉬운 샷');
- clearCharacterReaction();reset();assert.equal(characterName(),'서연');assert.equal($('characterStatus').textContent,'대기 중');
- showCharacterReaction('miss');syncCharacter();assert($('characterArt').style.backgroundImage.includes('ai-miss.webp'));assert.equal($('characterArt').style.backgroundPosition,'100% 0');
- clearCharacterReaction();showCharacterReaction('score');syncCharacter();assert($('characterArt').style.backgroundImage.includes('ai-players.webp'));assert.equal($('characterStatus').textContent,'득점!');
- over=true;scores=[goal,0];syncCharacter();assert.equal(currentCharacterPose(),'lose');scores=[0,goal];syncCharacter();assert.equal(currentCharacterPose(),'win');
- $('mode').value='local';reset();assert($('aiCharacter').hidden);assert($('characterChoice').disabled);
- $('mode').value='practice';reset();assert($('aiCharacter').hidden);$('mode').value='ai';reset();assert(!$('aiCharacter').hidden);
- console.log('CHARACTERS OK: selection, pose transitions, feedback, visibility, state preservation, non-AI modes');
 }
 `,sandbox);

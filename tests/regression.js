@@ -131,3 +131,43 @@ vm.runInContext(`
  console.log('Aim overlap: analytic thickness, tangent ghost, projected overlap, nearest target, all modes and aiming-only visibility OK.');
 }
 `,sandbox);
+
+// V0.7 original impact waveforms, independent levels, preferences and actual
+// cue/ball/rail dispatch. Fake Web Audio isolates this from device hardware.
+vm.runInContext(`
+{
+ let zr=[],peaks=[],durations=[];
+ for(let k of ['cue','ball','rail']){
+  let w=impactWave(k,48000,1),w2=impactWave(k,48000,2);
+  assert(w.length>3000&&w.every(Number.isFinite));assert(w.some((v,i)=>v!==w2[i]));assert.equal(w[0],0);
+  let peak=w.reduce((p,v)=>Math.max(p,Math.abs(v)),0);assert(peak>.85&&peak<.9);assert(Math.abs(w[w.length-1])<.001);
+  let count=0;for(let i=1;i<960;i++)if(w[i]*w[i-1]<0)count++;zr.push(count);peaks.push(peak);durations.push(w.length/48000);
+  assert(impactGain(k,600)>0&&impactGain(k,600)<impactGain(k,8400));
+ }
+ assert(zr[1]>zr[2]*2,'hard ball impact must be brighter than cushion');assert(durations[0]<durations[1]&&durations[1]<durations[2]);
+ console.log('IMPACT WAVEFORMS', {zeroCrossingsFirst20ms:zr,peaks,durations});
+
+ const played=[],stored={};let bufCount=0;
+ window.localStorage={getItem:k=>stored[k]||null,setItem:(k,v)=>stored[k]=v};
+ const node=()=>({gain:{value:1,setTargetAtTime(v){this.value=v}},connect(target){this.target=target;return target},disconnect(){}});
+ window.AudioContext=class {
+  constructor(){this.sampleRate=48000;this.currentTime=0;this.destination={};this.state='suspended'}
+  resume(){this.state='running';return Promise.resolve()}
+  createGain(){return node()}
+  createDynamicsCompressor(){return {...node(),threshold:{},knee:{},ratio:{},attack:{},release:{}}}
+  createBuffer(ch,n,rate){bufCount++;const data=new Float32Array(n);return {length:n,sampleRate:rate,getChannelData:()=>data}}
+  createBufferSource(){let s={playbackRate:{value:1},connect(target){this.target=target},disconnect(){},start(){played.push({buffer:this.buffer,gain:this.target.gain.value,rate:this.playbackRate.value})}};return s}
+ };
+ $('volume').value='70';$('mute').checked=false;enableAudio();assert.equal(bufCount,9);assert.equal(audio.state,'running');assert(Math.abs(audioMaster.gain.value-.616)<1e-9);
+ sound('cue',1200);sound('ball',6000);sound('rail',2500);
+ assert.equal(played.length,3);assert(audioSamples.cue.includes(played[0].buffer));assert(audioSamples.ball.includes(played[1].buffer));assert(audioSamples.rail.includes(played[2].buffer));
+ $('mute').checked=true;saveAudioPrefs();assert.equal(audioMaster.gain.value,0);sound('cue',7000);assert.equal(played.length,3);
+ $('mute').checked=false;$('volume').value='35';saveAudioPrefs();assert(Math.abs(audioMaster.gain.value-.308)<1e-9);$('volume').value='70';initAudioPrefs();assert.equal(Number($('volume').value),35);
+ $('testRail').onclick();assert.equal(played.length,4);assert(audioSamples.rail.includes(played[3].buffer));assert.equal(bufCount,9,'sample cache');
+ $('mode').value='local';reset();balls=[{x:400,y:700},{x:2700,y:1300},{x:1000,y:700}];turn=0;
+ const oldCount=played.length;shoot(0,45,0,0);assert(shot.cueVisual&&shot.cueVisual.x===400);assert(audioSamples.cue.includes(played[oldCount].buffer));
+ while(!shot.done){physics(shot,DT,sound)}
+ assert(played.slice(oldCount+1).some(x=>audioSamples.ball.includes(x.buffer)));finish();
+ console.log('EFFECTS OK: cue, ball, rail samples cached; volume, mute, preview, persistence, actual shot/impact dispatch');
+}
+`,sandbox);

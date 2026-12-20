@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8'),scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 const dashedCalls=[],overlapLabels=[];const ctx=new Proxy({fillText:(t,...args)=>{if(String(t).startsWith("두께 "))overlapLabels.push(t)},setLineDash:v=>dashedCalls.push(Array.from(v)),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})});
 const elements={};const elem=id=>elements[id]||=( {id,value:{mode:'ai',power:'24',level:'normal',goal:'10',drill:'five50'}[id]||'',textContent:'',checked:['guide','practiceGuide','practiceActual'].includes(id),classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},getContext:()=>ctx,getBoundingClientRect:()=>({left:0,top:0,width:760,height:405}),showModal(){this.open=true},close(){this.open=false}});
-const sandbox={console,document:{getElementById:elem,addEventListener(){},documentElement:{}},requestAnimationFrame(){},setTimeout(fn){return 1},clearTimeout(){},window:{},Math,performance,assert,dashedCalls,overlapLabels};
+const sandbox={console,document:{getElementById:elem,addEventListener(){},documentElement:{}},requestAnimationFrame(){},setTimeout(fn){return 1},clearTimeout(){},window:{},atob:s=>Buffer.from(s,'base64').toString('binary'),Math,performance,assert,dashedCalls,overlapLabels};
 vm.createContext(sandbox);vm.runInContext(scripts.join('\n'),sandbox);vm.runInContext(`
 assert.equal(mode,'ai');assert($('practiceBtn').hidden);draw();assert.equal($('playerLabel').textContent,'나');
 for(const id of Object.keys(drills)){
@@ -195,7 +195,7 @@ vm.runInContext(`
 
  // Success sound is not a ball impact, and triggers only on the first
  // transition to a valid three-cushion score in the actual live step.
- const chime=scoreWave(48000);assert.equal(chime.length,23040);assert.equal(chime[0],0);assert(Math.abs(chime.at(-1))<.00001);assert(chime.every(Number.isFinite));assert(Math.max(...chime.map(Math.abs))<.77);
+ const cheer=scoreVoiceWave();assert(cheer.length>8000&&cheer.length<12000);assert(cheer.every(Number.isFinite));assert(Math.max(...cheer.map(Math.abs))>.8&&Math.max(...cheer.map(Math.abs))<.87);assert.equal(scoreSample.sampleRate,16000);
  const chimeCount=()=>played.filter(x=>x.buffer===scoreSample).length;
  let count=chimeCount();$('testScore').onclick();assert.equal(chimeCount(),count+1);
  $('mute').checked=true;saveAudioPrefs();assert($('testScore').disabled);count=chimeCount();playScoreSound();assert.equal(chimeCount(),count);
@@ -217,7 +217,21 @@ vm.runInContext(`
  // Replay advances recorded state but must not play a new scoring chime.
  $('mode').value='local';reset();let q=defaultPractice('back1');balls=q.bs;turn=0;shoot(q.a,q.p,q.sx,q.sy);
  while(!shot.done){let c=shot.contactHits.length,r=shot.rails;stepLiveShot(shot);sampleReplay(shot,c!==shot.contactHits.length||r!==shot.rails)}finish();let recorded=chimeCount();openReplay();setReplayTime(replayView.rec.duration);closeReplay();assert.equal(chimeCount(),recorded);
- console.log('SCORE CHIME OK: original cached chime, both cue colors, exact valid-score transition, no failed shots/preview/replay sound, respects volume and mute');
+
+ // Korean female voice preference, prompt fallback on unsupported/failed
+ // speech, and suppression of duplicate speech after a native start.
+ const female={lang:'ko-KR',name:'Microsoft SunHi Online (Natural)',localService:false},localFemale={lang:'ko-KR',name:'Yuna',localService:true},male={lang:'ko-KR',name:'Male Korean',localService:true};
+ assert.equal(koreanFemaleVoice([male,female,localFemale]),localFemale);assert.equal(koreanFemaleVoice([male]),null);
+ let nativeSpoken=[],cancelled=0;
+ window.SpeechSynthesisUtterance=class {constructor(text){this.text=text}};
+ window.speechSynthesis={getVoices:()=>[male,female],speak:u=>nativeSpoken.push(u),cancel:()=>cancelled++};
+ let initial=chimeCount();playScoreSound();assert.equal(nativeSpoken.length,1);assert.equal(nativeSpoken[0].text,'나이스!');assert.equal(nativeSpoken[0].voice,female);assert.equal(nativeSpoken[0].lang,'ko-KR');assert.equal(chimeCount(),initial);
+ nativeSpoken[0].onerror();assert.equal(chimeCount(),initial+1);nativeSpoken[0].onerror();assert.equal(chimeCount(),initial+1);
+ playScoreSound();nativeSpoken[1].onstart();nativeSpoken[1].onerror();assert.equal(chimeCount(),initial+1);
+ playScoreSound();$('mute').checked=true;saveAudioPrefs();assert.equal(scoreSpeech,null);nativeSpoken[2].onerror();assert.equal(chimeCount(),initial+1);
+ $('mute').checked=false;saveAudioPrefs();window.speechSynthesis.getVoices=()=>[male];playScoreSound();assert.equal(chimeCount(),initial+2);
+ window.speechSynthesis=null;window.SpeechSynthesisUtterance=null;
+ console.log('SCORE VOICE OK: cached female voice, Korean voice preference, unsupported/error fallback, no double-play, both cue colors, actual valid score, mute and replay');
  console.log('EFFECTS OK: cue, ball, rail samples cached; volume, mute, preview, persistence, actual shot/impact dispatch');
 }
 `,sandbox);

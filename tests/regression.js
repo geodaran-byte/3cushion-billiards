@@ -158,12 +158,12 @@ vm.runInContext(`
   createBuffer(ch,n,rate){bufCount++;const data=new Float32Array(n);return {length:n,sampleRate:rate,getChannelData:()=>data}}
   createBufferSource(){let s={playbackRate:{value:1},connect(target){this.target=target},disconnect(){},start(){played.push({buffer:this.buffer,gain:this.target.gain.value,rate:this.playbackRate.value})}};return s}
  };
- $('volume').value='70';$('mute').checked=false;enableAudio();assert.equal(bufCount,12);assert.equal(audio.state,'running');assert(Math.abs(audioMaster.gain.value-.616)<1e-9);
+ $('volume').value='70';$('mute').checked=false;enableAudio();assert.equal(bufCount,13);assert.equal(audio.state,'running');assert(Math.abs(audioMaster.gain.value-.616)<1e-9);
  sound('cue',1200);sound('ball',6000);sound('rail',2500);
  assert.equal(played.length,3);assert(audioSamples.cue.includes(played[0].buffer));assert(audioSamples.ball.includes(played[1].buffer));assert(audioSamples.rail.includes(played[2].buffer));
  $('mute').checked=true;saveAudioPrefs();assert.equal(audioMaster.gain.value,0);sound('cue',7000);assert.equal(played.length,3);
  $('mute').checked=false;$('volume').value='35';saveAudioPrefs();assert(Math.abs(audioMaster.gain.value-.308)<1e-9);$('volume').value='70';initAudioPrefs();assert.equal(Number($('volume').value),35);
- $('testRail').onclick();assert.equal(played.length,4);assert(audioSamples.rail.includes(played[3].buffer));assert.equal(bufCount,12,'sample cache');
+ $('testRail').onclick();assert.equal(played.length,4);assert(audioSamples.rail.includes(played[3].buffer));assert.equal(bufCount,13,'sample cache');
  $('mode').value='local';reset();balls=[{x:400,y:700},{x:2700,y:1300},{x:1000,y:700}];turn=0;
  const oldCount=played.length;shoot(0,45,0,0);assert(shot.cueVisual&&shot.cueVisual.x===400);assert(audioSamples.cue.includes(played[oldCount].buffer));
  while(!shot.done){physics(shot,DT,sound)}
@@ -192,6 +192,32 @@ vm.runInContext(`
  while(!yellow.done)physics(yellow,DT,(kind,force,firstCue)=>yellowEvents.push({kind,firstCue}));
  assert.equal(yellowEvents.filter(e=>e.kind==='ball'&&e.firstCue).length,1);
  console.log('FIRST OBJECT IMPACT OK: one accent per shot, both cue colors, rail and object-only contacts retain ordinary sounds, headroom, preview');
+
+ // Success sound is not a ball impact, and triggers only on the first
+ // transition to a valid three-cushion score in the actual live step.
+ const chime=scoreWave(48000);assert.equal(chime.length,23040);assert.equal(chime[0],0);assert(Math.abs(chime.at(-1))<.00001);assert(chime.every(Number.isFinite));assert(Math.max(...chime.map(Math.abs))<.77);
+ const chimeCount=()=>played.filter(x=>x.buffer===scoreSample).length;
+ let count=chimeCount();$('testScore').onclick();assert.equal(chimeCount(),count+1);
+ $('mute').checked=true;saveAudioPrefs();assert($('testScore').disabled);count=chimeCount();playScoreSound();assert.equal(chimeCount(),count);
+ $('mute').checked=false;$('volume').value='0';saveAudioPrefs();assert($('testScore').disabled);playScoreSound();assert.equal(chimeCount(),count);
+ $('volume').value='70';saveAudioPrefs();assert(!$('testScore').disabled);
+ // Known scoring layouts, for both the white and yellow cue balls.
+ for(let cue of [0,1]){
+  let q=defaultPractice('back1'),layout=q.bs.map(b=>({...b}));if(cue===1)[layout[0],layout[1]]=[layout[1],layout[0]];
+  let scoring=makeShot(layout,cue,q.a,q.p,q.sx,q.sy),count=chimeCount(),tScore=-1;
+  while(!scoring.done){let before=scoring.point;stepLiveShot(scoring);if(!before&&scoring.point){assert.equal(chimeCount(),count+1);tScore=scoring.t}else assert.equal(chimeCount(),count+(tScore>=0?1:0))}
+  assert(scoring.point);assert(tScore>0&&tScore<scoring.t);assert.equal(chimeCount(),count+1);
+  stepLiveShot(scoring);assert.equal(chimeCount(),count+1);
+  let preview=makeShot(layout,cue,q.a,q.p,q.sx,q.sy),previous=chimeCount();while(!preview.done)physics(preview);assert(preview.point);assert.equal(chimeCount(),previous);
+ }
+ let miss=makeShot(fresh(),0,0,5),beforeChimes=chimeCount();while(!miss.done)stepLiveShot(miss);assert(!miss.point);assert.equal(chimeCount(),beforeChimes);
+ // Two object balls without enough cushions are not a score.
+ let direct=makeShot([{x:500,y:700},{x:900,y:700},{x:1300,y:700}],0,0,5);direct.mask=2;direct.rails=2;direct.bs[0].x=1300-DIAM;direct.bs[0].vx=200;resolveImpact(direct,{type:2,i:0,j:2},sound);assert(!direct.point);
+ assert.equal(chimeCount(),beforeChimes);
+ // Replay advances recorded state but must not play a new scoring chime.
+ $('mode').value='local';reset();let q=defaultPractice('back1');balls=q.bs;turn=0;shoot(q.a,q.p,q.sx,q.sy);
+ while(!shot.done){let c=shot.contactHits.length,r=shot.rails;stepLiveShot(shot);sampleReplay(shot,c!==shot.contactHits.length||r!==shot.rails)}finish();let recorded=chimeCount();openReplay();setReplayTime(replayView.rec.duration);closeReplay();assert.equal(chimeCount(),recorded);
+ console.log('SCORE CHIME OK: original cached chime, both cue colors, exact valid-score transition, no failed shots/preview/replay sound, respects volume and mute');
  console.log('EFFECTS OK: cue, ball, rail samples cached; volume, mute, preview, persistence, actual shot/impact dispatch');
 }
 `,sandbox);

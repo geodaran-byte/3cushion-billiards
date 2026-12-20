@@ -122,4 +122,42 @@ assert(displacements[0]<-100&&displacements[2]>100&&displacements[0]<displacemen
  assert(worst<.005);assert(maxTime<1e-6);assert(maxThickness<1e-6);
  console.log('480/960 Hz CONSISTENCY',{shots:36,meanFinalPositionDeltaMm:avg,maxFinalPositionDeltaMm:worst,maxImpactTimeDeltaSeconds:maxTime,maxThicknessDelta:maxThickness});
 }
+
+// V0.7.3 terminal roll: match high-speed law, continuous retarding force,
+// finite natural rest, no invented directional drift or energy input.
+{
+ const rolling=v=>ball(0,0,v,0,v,0);
+ const oldStop=v=>Math.log1p(ROLL_SPEED*v/ROLL)/ROLL_SPEED;
+ const oldDistance=v=>(v-ROLL*oldStop(v))/ROLL_SPEED;
+ const stopTime=v=>{let lo=0,hi=20;for(let i=0;i<48;i++){let t=(lo+hi)/2;if(motion(rolling(v),t,{}).vx>1e-8)lo=t;else hi=t}return hi};
+ const lowA=ROLL_TAIL+ROLL_TAIL_SPEED*ROLL_TRANSITION;
+ approx(lowA,ROLL+ROLL_SPEED*ROLL_TRANSITION,1e-9,'continuous rolling acceleration');
+ const speed=1000,t=.3,prior=decaySpeed(speed,ROLL,ROLL_SPEED,t),m=motion(rolling(speed),t,{});
+ approx(m.vx,prior,1e-8,'high-speed rolling unchanged');
+ approx(m.dx,(speed-prior-ROLL*t)/ROLL_SPEED,1e-8,'high-speed distance unchanged');
+ let summary=[];
+ for(let v of [10,30,50,100,150,180,200,500]){
+  let end=motion(rolling(v),20,{}),t=stopTime(v);
+  assert(end.dx>oldDistance(v));assert.equal(end.vx,0);assert.equal(end.qx,0);assert(t>oldStop(v)&&t<8);
+  let dir=.87,b=ball(500,700,v*Math.cos(dir),v*Math.sin(dir),v*Math.cos(dir),v*Math.sin(dir)),before=kinetic(b),elapsed=0;
+  while(Math.hypot(b.vx,b.vy)>1e-8&&elapsed<20){applyMotion(b,motion(b,DT,{}),DT,false);assert(kinetic(b)<=before+1e-8);before=kinetic(b);elapsed+=DT}
+  approx(Math.hypot(b.x-500,b.y-700),end.dx,1e-7);
+  approx((b.x-500)*Math.sin(dir)-(b.y-700)*Math.cos(dir),0,1e-7);
+  summary.push({speed:v,oldMm:Math.round(oldDistance(v)*10)/10,newMm:Math.round(end.dx*10)/10,oldSeconds:+oldStop(v).toFixed(2),newSeconds:+t.toFixed(2)});
+ }
+ assert(summary.find(x=>x.speed===100).newMm>75&&summary.find(x=>x.speed===100).newMm<90);
+ // Crossing the threshold within one long time step equals subdivided motion.
+ const cross=rolling(190),whole=motion(cross,3.1,{}),part={...cross};
+ for(let i=0;i<310;i++)applyMotion(part,motion(part,.01,{}),.01,false);
+ approx(whole.dx,part.x,1e-7);approx(whole.vx,part.vx,1e-7);
+ // A slow cue may now actually reach an object in the final few centimeters.
+ // It must be observed by the collision solver, not just by the renderer.
+ const s=makeShot([ball(400,700),ball(400+DIAM+65,700),ball(2400,1000)],0,0,0);
+ s.bs[0].vx=s.bs[0].qx=100;s.contactHits=[];
+ while(!s.done)physics(s);
+ assert.equal(s.contactHits.length,1);assert.equal(s.contactHits[0].obj,1);assert.equal(s.rails,0);assert(s.t<8);
+ assert(s.bs.every(b=>b.vx===0&&b.vy===0&&b.qx===0&&b.qy===0));
+ console.log('TERMINAL ROLL: continuous controlled tail, finite stop, physical late contact',summary);
+}
+
 `)(assert);

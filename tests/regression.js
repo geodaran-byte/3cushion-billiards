@@ -4,9 +4,9 @@ const dashedCalls=[],overlapLabels=[];const ctx=new Proxy({fillText:(t,...args)=
 const elements={};const elem=id=>elements[id]||=( {id,value:{mode:'ai',power:'24',level:'normal',goal:'10',drill:'five50'}[id]||'',textContent:'',checked:['guide','practiceGuide','practiceActual'].includes(id),classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},getContext:()=>ctx,getBoundingClientRect:()=>({left:0,top:0,width:760,height:405}),showModal(){this.open=true},close(){this.open=false}});
 const sandbox={console,document:{getElementById:elem,addEventListener(){},documentElement:{}},requestAnimationFrame(){},setTimeout(fn){return 1},clearTimeout(){},window:{},Math,performance,assert,dashedCalls,overlapLabels};
 vm.createContext(sandbox);vm.runInContext(scripts.join('\n'),sandbox);vm.runInContext(`
-assert.equal(mode,'ai');draw();assert.equal($('playerLabel').textContent,'나');
+assert.equal(mode,'ai');assert($('practiceBtn').hidden);draw();assert.equal($('playerLabel').textContent,'나');
 for(const id of Object.keys(drills)){
- drillId=id;$('mode').value='practice';reset();assert.equal(mode,'practice');
+ drillId=id;$('mode').value='practice';reset();assert.equal(mode,'practice');assert(!$('practiceBtn').hidden);
  assert.equal($('s0').textContent,0);assert.equal($('s1').textContent,0);draw();
  let q=defaultPractice(id);let s=makeShot(q.bs,0,q.a,q.p,q.sx,q.sy);recordStart(s);while(!s.done){let n=s.rails;physics(s);traceSample(s,s.rails!==n)}let o=practiceOutcome(s);console.log(id,JSON.stringify(o),s.railHits.slice(0,3).map(h=>h.k));if(id!=='free')assert(o.ok,id+' must pass reference');
  shoot(angle,+$('power').value,spinX,spinY);while(!shot.done)physics(shot);finish();assert.equal(stats.attempts,1);if(id!=='free')assert.equal(stats.success,1);assert(practiceFinished);draw();humanShoot();assert(!practiceFinished);assert.equal(stats.attempts,1);assert.deepEqual(balls.map(b=>[b.x,b.y]),q.bs.map(b=>[b.x,b.y]));if(drills[id].kind==='position'){let before=aimedContact();assert.equal(before.obj,2);$('thick').onclick();let after=aimedContact();assert.equal(after.obj,2);assert(after.thickness>=before.thickness);$('flip').onclick();let flipped=aimedContact();assert.equal(flipped.obj,2);assert(Math.abs(flipped.thickness-after.thickness)<.001);assert.equal(flipped.side,-after.side);}

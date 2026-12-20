@@ -1,4 +1,4 @@
-// Independent physical invariants for the V0.5 engine.
+// Independent physical invariants for the V0.6 engine.
 const fs=require('fs'),assert=require('assert'),path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),engine=html.match(/<script id="engine">([\s\S]*?)<\/script>/)[1];
 new Function('assert',engine+`
@@ -28,7 +28,7 @@ for(let i=0;i<2000;i++){
  let px=a.vx+b.vx,py=a.vy+b.vy,en=kinetic(a)+kinetic(b);collideBalls(a,b,nx,ny);
  maxMomentum=Math.max(maxMomentum,Math.hypot(px-a.vx-b.vx,py-a.vy-b.vy));maxPairGain=Math.max(maxPairGain,kinetic(a)+kinetic(b)-en);
  const vn=-1-rand()*8500,vt=sign()*8500,c=ball(0,0,vn*nx+vt*tx,vn*ny+vt*ty,sign()*12000,sign()*12000,sign()*16000);
- let before=Math.hypot(c.vx,c.vy),energyBefore=kinetic(c);cushion(c,nx,ny);maxRailGain=Math.max(maxRailGain,kinetic(c)-energyBefore);maxRailSpeedGain=Math.max(maxRailSpeedGain,Math.hypot(c.vx,c.vy)-before);assert(c.vx*nx+c.vy*ny>=-1e-7)
+ let before=Math.hypot(c.vx,c.vy),energyBefore=kinetic(c);cushion(c,nx,ny);maxRailGain=Math.max(maxRailGain,kinetic(c)-energyBefore);maxRailSpeedGain=Math.max(maxRailSpeedGain,Math.hypot(c.vx,c.vy)-before);const e=clamp(.895-Math.max(0,-vn-1200)*.000019,.75,.895)*clamp(-vn/25,0,1);approx(c.vx*nx+c.vy*ny,-e*vn,1e-7,'normal restitution');assert(c.vx*nx+c.vy*ny>=-1e-7)
 }
 assert(maxMomentum<1e-7);assert(maxPairGain<1e-5);assert(maxRailGain<1e-5);assert(maxRailSpeedGain<1e-7);
 console.log('IMPACT INVARIANTS',{cases:2000,maxMomentum,maxPairGain,maxRailGain,maxRailSpeedGain});
@@ -71,4 +71,55 @@ for(let sy of [-.7,0,.7]){
  for(let i=0;i<Math.round(.8/DT);i++)physics(s);displacements.push(s.bs[0].x-x0)
 }
 assert(displacements[0]<-100&&displacements[2]>100&&displacements[0]<displacements[1]&&displacements[1]<displacements[2]);console.log('FOLLOW/DRAW mm',displacements);
+
+// Aiming power supplies a fixed total stroke energy, not extra free energy
+// when adding extreme spin. Centre hit keeps twice the original V0.2 speed.
+{
+ for(let p of [5,24,65,100])for(let r of [0,.2,.4,.6,.78])for(let phi of [0,.7,1.5,2.8]){
+  let b=makeShot(fresh(),0,.42,p,r*Math.cos(phi),r*Math.sin(phi)).bs[0];
+  approx(kinetic(b),(84*p)**2,1e-6,'stroke energy');
+  approx(Math.hypot(b.vx,b.vy),84*p/Math.sqrt(1+2.5*r*r),1e-8);
+ }
+ assert(makeShot(fresh(),0,0,100,0,.6).bs[0].vx<8400);
+ console.log('STROKE ENERGY: constant at each power, centre 8400mm/s');
+}
+// Exact sliding-to-rolling and spin decay should give the same result across
+// subdivision, including the moment the ball stops.
+{
+ for(let b of [ball(0,0,4000,700,-1500,3800,6000),ball(0,0,1000,500,1000,500,-1200),ball(0,0,15,0,15,0,30)]){
+  let whole=motion(b,1.25,{}),part={...b};
+  for(let i=0;i<100;i++)applyMotion(part,motion(part,.0125,{}),.0125,false);
+  approx(part.x,whole.dx,1e-7);approx(part.y,whole.dy,1e-7);
+  for(let k of ['vx','vy','qx','qy','z'])approx(part[k],whole[k],1e-7)
+ }
+}
+// Construct a collision where the chord misses by less than 1 micron, but
+// the accelerated trajectory intersects. Also detect a rail hit before a
+// backspin reversal even though the end point is safely inside the table.
+{
+ let a=ball(500,500,5000,0,5000,4000),m=motion(a,DT,{}),mid=motion(a,DT/2,{}),v=Math.hypot(mid.vx,mid.vy);
+ let b=ball(a.x+mid.dx+(DIAM-.00025)*mid.vy/v,a.y+mid.dy-(DIAM-.00025)*mid.vx/v),n=motion(b,DT,{});
+ const x=b.x-a.x,y=b.y-a.y,dx=-m.dx,dy=-m.dy,f=clamp(-(x*dx+y*dy)/(dx*dx+dy*dy),0,1);
+ assert(Math.hypot(x+f*dx,y+f*dy)>DIAM,'old chord misses true grazing collision');
+ const hit={};assert(firstImpact([a,b,ball(2200,1000)],[m,n,motion(ball(2200,1000),DT,{})],hit,DT));assert.equal(hit.type,2);
+ const t=hit.f*DT,pos=motion(a,t,{});approx(Math.hypot(a.x+pos.dx-b.x,a.y+pos.dy-b.y),DIAM,1e-7);
+ let c=ball(R+.0001,400,-1,0,1000,0),cm=motion(c,DT,{});assert(c.x+cm.dx>R);
+ const rt=railTime(c,cm,0,R,DT,{});assert(rt>0&&rt<1/1750);approx(c.x+motion(c,rt,{}).dx,R,1e-8);
+ console.log('CURVED CONTACT: captured grazing contact and rail reversal');
+}
+// End-to-end integration consistency for varied shots at 480 and 960 Hz.
+{
+ let avg=0,worst=0,maxTime=0,maxThickness=0;
+ for(let i=0;i<36;i++){
+  let a=i*2.399963,p=35+(i%5)*15,sx=.6*Math.sin(i),sy=.45*Math.cos(i),layout=[ball(710,1030),ball(1300,400),ball(2300,730)];
+  function run(dt){let s=makeShot(layout,0,a,p,sx,sy);s.railHits=[];s.contactHits=[];while(!s.done)physics(s,dt);return s}
+  const l=run(1/480),h=run(1/960),d=Math.max(...l.bs.map((b,j)=>Math.hypot(b.x-h.bs[j].x,b.y-h.bs[j].y)));
+  avg+=d/36;worst=Math.max(worst,d);assert.equal(l.point,h.point);
+  const events=s=>[...s.railHits.map(r=>({...r,kind:'r'+r.k})),...s.contactHits.map(r=>({...r,kind:'b'+r.obj}))].sort((a,b)=>a.t-b.t),ca=events(l),cb=events(h);
+  assert.deepEqual(ca.map(x=>x.kind),cb.map(x=>x.kind));
+  for(let j=0;j<ca.length;j++){maxTime=Math.max(maxTime,Math.abs(ca[j].t-cb[j].t));if(ca[j].thickness!=null)maxThickness=Math.max(maxThickness,Math.abs(ca[j].thickness-cb[j].thickness))}
+ }
+ assert(worst<.005);assert(maxTime<1e-6);assert(maxThickness<1e-6);
+ console.log('480/960 Hz CONSISTENCY',{shots:36,meanFinalPositionDeltaMm:avg,maxFinalPositionDeltaMm:worst,maxImpactTimeDeltaSeconds:maxTime,maxThicknessDelta:maxThickness});
+}
 `)(assert);

@@ -1,8 +1,8 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8'),scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
-const dashedCalls=[];const ctx=new Proxy({setLineDash:v=>dashedCalls.push(Array.from(v)),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})});
+const dashedCalls=[],overlapLabels=[];const ctx=new Proxy({fillText:(t,...args)=>{if(String(t).startsWith("두께 "))overlapLabels.push(t)},setLineDash:v=>dashedCalls.push(Array.from(v)),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})});
 const elements={};const elem=id=>elements[id]||=( {id,value:{mode:'ai',power:'24',level:'normal',goal:'10',drill:'five50'}[id]||'',textContent:'',checked:['guide','practiceGuide','practiceActual'].includes(id),classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},getContext:()=>ctx,getBoundingClientRect:()=>({left:0,top:0,width:760,height:405}),showModal(){this.open=true},close(){this.open=false}});
-const sandbox={console,document:{getElementById:elem,addEventListener(){},documentElement:{}},requestAnimationFrame(){},setTimeout(fn){return 1},clearTimeout(){},window:{},Math,performance,assert,dashedCalls};
+const sandbox={console,document:{getElementById:elem,addEventListener(){},documentElement:{}},requestAnimationFrame(){},setTimeout(fn){return 1},clearTimeout(){},window:{},Math,performance,assert,dashedCalls,overlapLabels};
 vm.createContext(sandbox);vm.runInContext(scripts.join('\n'),sandbox);vm.runInContext(`
 assert.equal(mode,'ai');draw();assert.equal($('playerLabel').textContent,'나');
 for(const id of Object.keys(drills)){
@@ -96,5 +96,38 @@ $('mode').value='ai';reset();balls=q.bs;turn=0;shoot(q.a,q.p,q.sx,q.sy);playReco
 let aiActual=playRecorded();let aiRec=replayHistory[0];assert.equal(aiRec.cue,1);assert.equal(aiRec.plan.p,55.345);assert.equal(aiRec.who,'AI');
 openReplay();window.confirm=()=>false;restoreReplay();assert(replayView&&mode==='ai');window.confirm=()=>true;restoreReplay();assert(!replayView&&mode==='practice'&&drillId==='free');assert(!shot&&!aiPlan&&!thinking);assert.equal(+$('power').value,55.345);assert.equal(angle,aiRec.plan.a);assert.equal(spinX,aiRec.plan.x);assert.deepEqual(balls.map(b=>[b.x,b.y]),[aiRec.start[1],aiRec.start[0],aiRec.start[2]].map(b=>[b.x,b.y]));assert.equal(stats.attempts,0);assert.equal(replayHistory.length,0);
 console.log('Replay: completed shots, actual sampled positions, all-ball interpolation, collision steps, slow motion, immutable match, AI pause, exact restoration, history cap OK.');
+}
+`,sandbox);
+
+// Direct target overlap: analytic thickness, contact centre, projection, nearest
+// object selection, mirrored sides, and aiming-only visibility.
+vm.runInContext(`
+{
+ const near=(a,b,eps=1e-6)=>assert(Math.abs(a-b)<eps,a+' != '+b);
+ const seen=()=>overlapLabels.length>0;
+ $('mode').value='local';reset();turn=0;
+ for(let ph of [0,.63,1.5,2.7])for(let f of [.01,.125,.25,.5,.75,.875,1])for(let side of [-1,1]){
+  let b={x:W/2-300*Math.cos(ph),y:H/2-300*Math.sin(ph)},r={x:W/2+300*Math.cos(ph),y:H/2+300*Math.sin(ph)};
+  balls=[b,{x:W-100,y:100},r];angle=ph+side*Math.asin(2*R*(1-f)/600);
+  let q=aimOverlap();assert(q&&q.obj===2);near(q.thickness,f);
+  near(Math.hypot(q.contactX-r.x,q.contactY-r.y),2*R);
+  near(Math.hypot(q.projectX-r.x,q.projectY-r.y),2*R*(1-f));
+  if(f!==1)assert.equal(q.side,side);
+  overlapLabels.length=0;draw();assert.deepEqual(overlapLabels,['두께 '+Math.round(f*1000+1e-8)/10+'%']);
+ }
+ balls=[{x:300,y:500},{x:800,y:500},{x:1100,y:500}];angle=0;assert.equal(aimOverlap().obj,1);
+ angle=Math.PI;assert(!aimOverlap());overlapLabels.length=0;draw();assert(!seen());
+ angle=0;overlapLabels.length=0;$('guide').checked=false;draw();assert(!seen());$('guide').checked=true;
+ // Neither a live shot nor replay may leave an aiming overlay.
+ shoot(angle,50,0,0);overlapLabels.length=0;draw();assert(!seen()&&!aimOverlap());while(!shot.done)physics(shot);finish();
+ $('mode').value='practice';drillId='back1';reset();overlapLabels.length=0;draw();assert(seen());
+ $('practiceGuide').checked=false;overlapLabels.length=0;draw();assert(!seen());$('practiceGuide').checked=true;
+ editMode=true;overlapLabels.length=0;draw();assert(!seen());editMode=false;
+ practiceFinished=true;overlapLabels.length=0;draw();assert(!seen());practiceFinished=false;
+ replayView={};overlapLabels.length=0;draw();assert(!seen());replayView=null;
+ $('mode').value='ai';reset();balls=[{x:900,y:900},{x:300,y:500},{x:800,y:500}];turn=1;angle=Math.PI;
+ assert(!aimOverlap());aiPlan={a:0,p:30,x:0,y:0};assert.equal(aimOverlap().obj,2);
+ overlapLabels.length=0;draw();assert(seen());
+ console.log('Aim overlap: analytic thickness, tangent ghost, projected overlap, nearest target, all modes and aiming-only visibility OK.');
 }
 `,sandbox);

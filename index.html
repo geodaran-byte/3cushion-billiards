@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111c22"><title>3쿠션 시뮬레이터 V0.4.7</title><style>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111c22"><title>3쿠션 시뮬레이터 V0.5</title><style>
 *{box-sizing:border-box}html,body{margin:0;background:#10191d;color:#eef4f4;font-family:system-ui,sans-serif;min-height:100%;height:100%;overscroll-behavior:none}body{min-height:100dvh}main{height:100dvh;display:flex;align-items:center;justify-content:center;padding:3px;box-sizing:border-box}.layout{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(124px,17vw,220px);gap:5px;align-items:center}.boardcol{height:100%;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}.board{position:relative;width:min(100%,calc((100dvh - 6px)*1.87654321));aspect-ratio:3040/1620;border-radius:10px;overflow:hidden;background:#503623;box-shadow:0 6px 20px #0006}#table{display:block;width:100%;height:100%;touch-action:none}.panel{min-width:0;max-height:100%;width:100%;padding:8px;background:#1b2e36;border:1px solid #354a54;border-radius:10px;display:grid;gap:8px;align-content:center;overflow-y:auto;scrollbar-width:thin}.scores{display:grid;grid-template-columns:1fr 1fr;gap:4px}.score{min-width:0;border:1px solid #3c5159;border-radius:6px;padding:5px 6px;display:flex;flex-direction:column;align-items:center;background:#18272e;line-height:1.1}.score.active{border-color:#e5bc70;background:#343b36}.score span:first-child{display:flex;align-items:center;gap:3px;font-size:12px;white-space:nowrap}.score small{display:none}.num{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #aaa}.white{background:white}.yellow{background:#ffd34b}.status{font-size:11px;line-height:1.3;display:grid;gap:3px;text-align:center;min-height:26px}.status #message{overflow-wrap:anywhere}.status #count{color:#e5bc70;font-variant-numeric:tabular-nums}.panel button,dialog button,select{font:inherit;color:#edf4f5;border:1px solid #4b6169;background:#263b43;border-radius:6px;padding:7px 9px;cursor:pointer;touch-action:manipulation}.panel button:disabled,input:disabled,select:disabled{opacity:.48;cursor:default}.panel button.primary,dialog button.primary{background:#e5bc70;color:#251e14;font-weight:800;border-color:#e5bc70}.panel button:active{filter:brightness(1.15)}.power{display:grid;gap:3px;font-size:12px}.powerhead{display:flex;align-items:center;justify-content:space-between;gap:2px}.power input{width:100%;min-width:0;margin:0;accent-color:#e5bc70;touch-action:pan-y}.poweroutput{color:#e5bc70;font-weight:700;font-variant-numeric:tabular-nums}.tiprow{display:flex;flex-direction:column;align-items:center;gap:3px}.tiprow canvas{display:block;width:clamp(72px,12vw,112px);height:auto;aspect-ratio:1;touch-action:none;cursor:crosshair}.tiptext{display:flex;align-items:center;gap:5px;font-size:11px;color:#b6c6cb;white-space:nowrap}.tiptext button{padding:2px 5px;font-size:10px}.fine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.fine button{padding:5px 0;font-size:12px;min-height:28px}.shotbutton{min-height:40px;font-size:17px!important}.tools{display:grid;grid-template-columns:1fr 1fr;gap:3px}.tools button{font-size:11px;padding:5px 0;min-height:26px}.hint{color:#e5bc70;font-size:10px;text-align:center}.hint:empty{display:none}.overlay{position:absolute;inset:0;display:none;place-items:center;background:#0009;text-align:center}.overlay.show{display:grid}.overlay div{background:#14262e;padding:20px;border:1px solid #e5bc70;border-radius:12px}.overlay h2{margin:0 0 12px}.overlay button{font:inherit;color:#251e14;background:#e5bc70;font-weight:800;border:0;border-radius:8px;padding:9px 14px}dialog{width:min(92vw,360px);border-radius:12px;border:1px solid #53666d;background:#1b2e36;color:#edf4f5;padding:15px}dialog::backdrop{background:#000a}dialog h2{margin:0 0 10px;font-size:18px}.settings{display:grid;gap:8px}.settings label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}.settings input{accent-color:#e5bc70}.settings select{min-width:105px}.settings .check{justify-content:flex-start}.settings .row{display:grid;grid-template-columns:1fr 1fr;gap:5px}.help{font-size:12px;color:#a8bcc4;line-height:1.5;margin:8px 0 0}
 @media (orientation:landscape) and (max-height:550px){main{padding:2px}.layout{gap:3px;grid-template-columns:minmax(0,1fr) clamp(110px,15vw,138px)}.board{width:min(100%,calc((100dvh - 4px)*1.87654321));border-radius:7px}.panel{gap:4px;padding:4px;border-radius:7px}.score{padding:2px 3px;gap:1px}.score span:first-child{font-size:10px}.num{font-size:18px}.status{font-size:10px;gap:1px;min-height:23px}.power{font-size:11px;gap:1px}.tiprow{gap:1px}.tiprow canvas{width:74px}.tiptext{font-size:9px;gap:3px}.tiptext button{padding:2px 4px;font-size:9px}.fine{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}.fine button{font-size:10px;min-height:25px;padding:3px 0}.shotbutton{min-height:33px;font-size:15px!important;padding:3px!important}.tools button{font-size:10px;padding:4px 0;min-height:23px}.hint{font-size:9px}}
 @media (orientation:landscape) and (max-height:320px){.panel{gap:2px;padding:3px}.tiprow canvas{width:62px}.score{padding:1px 3px}.num{font-size:16px}.fine button{min-height:22px}.shotbutton{min-height:30px}.tools button{min-height:22px}.hint{display:none}}
@@ -41,7 +41,7 @@
 #replayRestoreNote{font-size:11px;color:#a8bcc4;line-height:1.35;margin:0}
 @media (orientation:portrait),(max-width:650px){.replay-layout{grid-template-columns:1fr;gap:10px}.replay-head h2{font-size:17px}#replayDialog{padding:9px}#replayEvents{max-height:180px}.replay-side{gap:7px}}
 @media (orientation:landscape) and (max-height:550px){#replayDialog{padding:7px;max-height:97dvh}.replay-head{margin-bottom:5px}.replay-head h2{font-size:15px}.replay-head button{min-height:25px;padding:3px 8px;font-size:11px}.replay-layout{grid-template-columns:minmax(0,1fr) minmax(200px,32%);gap:7px}.replay-main,.replay-side{gap:5px}.replay-board{width:min(100%,calc((100dvh - 119px)*1.87654321));margin:auto}.replay-controls button,.replay-controls select{min-height:29px;padding:3px;font-size:11px}.replay-side{max-height:calc(97dvh - 43px);overflow:auto;scrollbar-width:thin;padding-right:4px}.replay-metric{padding:4px}.replay-metric strong{font-size:12px}.replay-result{font-size:13px}#replayDetail{font-size:11px}#replayRestore{min-height:29px;font-size:11px}}
-</style></head><body><main><div class="layout"><div class="boardcol"><div class="board"><canvas id="table" width="1520" height="810" aria-label="당구대, 터치 또는 마우스로 조준"></canvas><div id="end" class="overlay"><div><h2 id="winner"></h2><button id="again">다시 시작</button></div></div></div></div><aside class="panel" id="panel"><div class="scores"><div class="score active" id="p0"><span><i class="dot white"></i><span id="playerLabel">나</span> <small id="i0"></small></span><span class="num" id="s0">0</span></div><div class="score" id="p1"><span><i class="dot yellow"></i><span id="opponent">AI</span> <small id="i1"></small></span><span class="num" id="s1">0</span></div></div><div class="status"><span id="message" aria-live="polite"></span><span id="count">쿠션 0 · 목적구 0/2</span></div><label class="power"><span class="powerhead">파워 <output class="poweroutput" id="pv">24%</output></span><input aria-label="샷 파워" id="power" type="range" min="5" max="100" step="any" value="24"></label><div class="tiprow"><canvas id="tip" width="180" height="180" aria-label="당점 선택: 위 밀어치기, 아래 끌어치기, 좌우 회전"></canvas><div class="tiptext"><strong id="tipname">중앙 당점</strong><button id="center" aria-label="당점 초기화">중앙</button></div></div><div class="fine"><button id="left2" aria-label="왼쪽 1도">−1°</button><button id="left" aria-label="왼쪽 0.1도">−.1°</button><button id="right" aria-label="오른쪽 0.1도">+.1°</button><button id="right2" aria-label="오른쪽 1도">+1°</button></div><div class="thick-tools" id="thickTools" hidden><button id="thin" title="1적구 조준 두께를 1/8 줄임">얇게</button><button id="thick" title="1적구 조준 두께를 1/8 늘림">두껍게</button><button id="flip" title="같은 두께로 반대 면 조준">반대면</button></div><button class="primary shotbutton" id="shoot">샷!</button><div class="practice-details" id="practiceReadout" hidden></div><div class="practice-tools" id="practiceTools" hidden><button id="repeat">같은 배치</button><button id="reference">기준샷</button><button id="editLayout">공 배치</button><button id="traceToggle" aria-pressed="true" class="on">예상선 ON</button></div><div class="tools"><button id="fullscreen">전체화면</button><button id="openSettings">설정</button><button id="matchGuideToggle" class="match-guide" aria-pressed="true">예상선 ON</button><button id="practiceBtn" class="mode-btn">연습 모드</button><button id="replayBtn" disabled>샷 분석</button></div><div class="hint" id="aiinfo" aria-live="polite"></div></aside></div></main><dialog id="settings"><h2>3쿠션 시뮬레이터 V0.4.7</h2><div class="settings"><label>상대<select id="mode"><option value="ai">AI</option><option value="local">2인 대전</option><option value="practice">연습 모드</option></select></label><label>AI 수준<select id="level"><option value="easy">초급</option><option value="normal" selected>중급</option><option value="hard">고급</option></select></label><label>목표 점수<select id="goal"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label><label class="check"><input type="checkbox" id="guide" checked> 대전 예상 궤적</label><p class="help">예상선은 조준 중에만 수구의 쿠션·목적구 접촉 합계 2회까지 표시합니다.</p><label class="check"><input type="checkbox" id="mute"> 소리 끄기</label><div class="row"><button id="reset">새 게임</button><button id="closeSettings" class="primary">닫기</button></div></div><p class="help">두 번째 목적구까지 수구가 쿠션 3회 이상 접촉하면 득점. 스마트폰은 가로 전체화면을 권장합니다. PC: ← →, Shift로 1° 조준, 스페이스로 샷.</p></dialog><dialog id="practiceDialog" class="practice-dialog"><h2>3쿠션 연습</h2><div class="settings"><label>연습 코스<select id="drill"><optgroup label="실전 배치 · 뒤돌리기"><option value="back1">뒤돌리기 1 · 얇은 두께</option><option value="back2">뒤돌리기 2 · 긴 거리</option></optgroup><optgroup label="실전 배치 · 앞돌리기"><option value="front1">앞돌리기 1 · 기본</option><option value="front2">앞돌리기 2 · 긴 거리</option></optgroup><optgroup label="실전 배치 · 옆돌리기"><option value="side1">옆돌리기 1 · 기본</option><option value="side2">옆돌리기 2 · 두꺼운 두께</option></optgroup><optgroup label="실전 배치 · 대회전"><option value="big1">대회전 1 · 4쿠션</option><option value="big2">대회전 2 · 4쿠션</option></optgroup><optgroup label="파이브앤하프 (장–단–장)"><option value="five50">50 − 30 = 20 · 기본</option><option value="five40">40 − 20 = 20 · 출발 변경</option><option value="five30">50 − 20 = 30 · 도착 변경</option></optgroup><optgroup label="플러스투 (단–장–장)"><option value="plus7">2 + 5 = 7 · 기본</option><option value="plus6">2 + 4 = 6 · 도착 변경</option></optgroup><optgroup label="자유 연습"><option value="free">자유 배치 · 3쿠션 득점</option></optgroup></select></label><p class="help" id="drillHelp"></p><label class="check"><input id="practiceGuide" type="checkbox" checked> 예상 궤적 (노란 점선)</label><label class="check"><input id="practiceActual" type="checkbox" checked> 실제 궤적 (녹색 실선)</label><p class="help">예상선은 조준 중 접촉 2회까지만 표시합니다. 실제 궤적은 별도로 표시할 수 있습니다.</p><div class="row"><button id="backMatch">대전 모드</button><button id="startPractice" class="primary">연습 시작</button></div><button id="closePractice">닫기</button></div><p class="help">눈금: 파랑=출발, 노랑=1쿠션 조준, 초록=3쿠션 도착. 기준샷은 이 게임의 물리에 맞춘 보정 예시입니다. 실제 당구대에선 힘·당점·쿠션에 따라 달라집니다. 시스템 코스는 세 번째 쿠션 목표 도달, 실전 배치와 자유 연습은 정식 3쿠션 득점을 성공으로 판정합니다. 실전 배치에서는 빨간 공을 먼저 맞히는 기준 경로를 연습하세요.</p></dialog>
+</style></head><body><main><div class="layout"><div class="boardcol"><div class="board"><canvas id="table" width="1520" height="810" aria-label="당구대, 터치 또는 마우스로 조준"></canvas><div id="end" class="overlay"><div><h2 id="winner"></h2><button id="again">다시 시작</button></div></div></div></div><aside class="panel" id="panel"><div class="scores"><div class="score active" id="p0"><span><i class="dot white"></i><span id="playerLabel">나</span> <small id="i0"></small></span><span class="num" id="s0">0</span></div><div class="score" id="p1"><span><i class="dot yellow"></i><span id="opponent">AI</span> <small id="i1"></small></span><span class="num" id="s1">0</span></div></div><div class="status"><span id="message" aria-live="polite"></span><span id="count">쿠션 0 · 목적구 0/2</span></div><label class="power"><span class="powerhead">파워 <output class="poweroutput" id="pv">24%</output></span><input aria-label="샷 파워" id="power" type="range" min="5" max="100" step="any" value="24"></label><div class="tiprow"><canvas id="tip" width="180" height="180" aria-label="당점 선택: 위 밀어치기, 아래 끌어치기, 좌우 회전"></canvas><div class="tiptext"><strong id="tipname">중앙 당점</strong><button id="center" aria-label="당점 초기화">중앙</button></div></div><div class="fine"><button id="left2" aria-label="왼쪽 1도">−1°</button><button id="left" aria-label="왼쪽 0.1도">−.1°</button><button id="right" aria-label="오른쪽 0.1도">+.1°</button><button id="right2" aria-label="오른쪽 1도">+1°</button></div><div class="thick-tools" id="thickTools" hidden><button id="thin" title="1적구 조준 두께를 1/8 줄임">얇게</button><button id="thick" title="1적구 조준 두께를 1/8 늘림">두껍게</button><button id="flip" title="같은 두께로 반대 면 조준">반대면</button></div><button class="primary shotbutton" id="shoot">샷!</button><div class="practice-details" id="practiceReadout" hidden></div><div class="practice-tools" id="practiceTools" hidden><button id="repeat">같은 배치</button><button id="reference">기준샷</button><button id="editLayout">공 배치</button><button id="traceToggle" aria-pressed="true" class="on">예상선 ON</button></div><div class="tools"><button id="fullscreen">전체화면</button><button id="openSettings">설정</button><button id="matchGuideToggle" class="match-guide" aria-pressed="true">예상선 ON</button><button id="practiceBtn" class="mode-btn">연습 모드</button><button id="replayBtn" disabled>샷 분석</button></div><div class="hint" id="aiinfo" aria-live="polite"></div></aside></div></main><dialog id="settings"><h2>3쿠션 시뮬레이터 V0.5</h2><div class="settings"><label>상대<select id="mode"><option value="ai">AI</option><option value="local">2인 대전</option><option value="practice">연습 모드</option></select></label><label>AI 수준<select id="level"><option value="easy">초급</option><option value="normal" selected>중급</option><option value="hard">고급</option></select></label><label>목표 점수<select id="goal"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label><label class="check"><input type="checkbox" id="guide" checked> 대전 예상 궤적</label><p class="help">예상선은 조준 중에만 수구의 쿠션·목적구 접촉 합계 2회까지 표시합니다.</p><label class="check"><input type="checkbox" id="mute"> 소리 끄기</label><div class="row"><button id="reset">새 게임</button><button id="closeSettings" class="primary">닫기</button></div></div><p class="help">두 번째 목적구까지 수구가 쿠션 3회 이상 접촉하면 득점. 스마트폰은 가로 전체화면을 권장합니다. PC: ← →, Shift로 1° 조준, 스페이스로 샷.</p></dialog><dialog id="practiceDialog" class="practice-dialog"><h2>3쿠션 연습</h2><div class="settings"><label>연습 코스<select id="drill"><optgroup label="실전 배치 · 뒤돌리기"><option value="back1">뒤돌리기 1 · 얇은 두께</option><option value="back2">뒤돌리기 2 · 긴 거리</option></optgroup><optgroup label="실전 배치 · 앞돌리기"><option value="front1">앞돌리기 1 · 기본</option><option value="front2">앞돌리기 2 · 긴 거리</option></optgroup><optgroup label="실전 배치 · 옆돌리기"><option value="side1">옆돌리기 1 · 기본</option><option value="side2">옆돌리기 2 · 두꺼운 두께</option></optgroup><optgroup label="실전 배치 · 대회전"><option value="big1">대회전 1 · 4쿠션</option><option value="big2">대회전 2 · 4쿠션</option></optgroup><optgroup label="파이브앤하프 (장–단–장)"><option value="five50">50 − 30 = 20 · 기본</option><option value="five40">40 − 20 = 20 · 출발 변경</option><option value="five30">50 − 20 = 30 · 도착 변경</option></optgroup><optgroup label="플러스투 (단–장–장)"><option value="plus7">2 + 5 = 7 · 기본</option><option value="plus6">2 + 4 = 6 · 도착 변경</option></optgroup><optgroup label="자유 연습"><option value="free">자유 배치 · 3쿠션 득점</option></optgroup></select></label><p class="help" id="drillHelp"></p><label class="check"><input id="practiceGuide" type="checkbox" checked> 예상 궤적 (노란 점선)</label><label class="check"><input id="practiceActual" type="checkbox" checked> 실제 궤적 (녹색 실선)</label><p class="help">예상선은 조준 중 접촉 2회까지만 표시합니다. 실제 궤적은 별도로 표시할 수 있습니다.</p><div class="row"><button id="backMatch">대전 모드</button><button id="startPractice" class="primary">연습 시작</button></div><button id="closePractice">닫기</button></div><p class="help">눈금: 파랑=출발, 노랑=1쿠션 조준, 초록=3쿠션 도착. 기준샷은 이 게임의 물리에 맞춘 보정 예시입니다. 실제 당구대에선 힘·당점·쿠션에 따라 달라집니다. 시스템 코스는 세 번째 쿠션 목표 도달, 실전 배치와 자유 연습은 정식 3쿠션 득점을 성공으로 판정합니다. 실전 배치에서는 빨간 공을 먼저 맞히는 기준 경로를 연습하세요.</p></dialog>
 <dialog id="replayDialog" aria-labelledby="replayTitle">
  <div class="replay-head"><h2 id="replayTitle">샷 분석 · 다시보기</h2><button id="replayClose">경기로 돌아가기</button></div>
  <div class="replay-layout">
@@ -76,92 +76,189 @@
 
 <script id="engine">
 'use strict';
-// World units: millimetres, seconds. 2840 x 1420 match playing surface.
-const W=2840,H=1420,R=30.75,DT=1/480,TAU=2*Math.PI,ROLL=155,ROLL_SPEED=.025,SLIDE=1850,SLIDE_ACCEL=1250,CONTACT_SPIN_RELAX=.60,SPIN_DRAG=175,NOSE_H=.40,NOSE_C=Math.sqrt(1-NOSE_H*NOSE_H),RAIL_MU=.18,BALL_MU=.055;
+// mm, s, and velocities per unit mass. Carom playing area 2840 x 1420 mm.
+const W=2840,H=1420,R=30.75,DT=1/480,TAU=2*Math.PI,DIAM=2*R,DIAM2=DIAM*DIAM;
+// Reference-range model, not a measurement of a particular heated table.
+const ROLL=118,ROLL_SPEED=.022,SLIDE=1750,SPIN_DRAG=195,SPIN_SPEED=.012,NOSE_H=.40,NOSE_C=Math.sqrt(1-NOSE_H*NOSE_H);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-// A dissipative translation ceiling only after an impact: the rotational
-// reservoir can still restore motion (follow/draw), but not create a speed burst.
-// Incoming motion is the reference; all speeds are in mm/s.
-function limitTranslation(b,limit){const v=Math.hypot(b.vx,b.vy);if(v>limit&&v>0){const f=limit/v;b.vx*=f;b.vy*=f;}}
-function impactLimit(b,limit){
- // A translating sphere with residual horizontal spin approaches v_roll=(5v+2q)/7
- // under cloth friction. Allow that recovery, but not an arbitrary speed jump.
- const post=Math.hypot(b.vx,b.vy),roll=Math.hypot((5*b.vx+2*b.qx)/7,(5*b.vy+2*b.qy)/7);
- b.speedCeiling=Math.min(Math.max(0,limit),Math.max(post,roll));b.afterImpact=true;limitTranslation(b,b.speedCeiling);
-}
-
 const initialMarks=()=>[[Math.SQRT1_2,0,Math.SQRT1_2],[-1/Math.sqrt(6),2/Math.sqrt(6),1/Math.sqrt(6)],[-1/Math.sqrt(3),-1/Math.sqrt(3),1/Math.sqrt(3)]];
-// Rotate the three antipodal marker axes only during visible play. The AI uses
-// exactly the same physics without spending time computing rendering state.
-function advanceMarks(b,dt){
-  if(!b.marks)b.marks=initialMarks();
-  const wx=-b.qy/R,wy=b.qx/R,wz=b.z/R,m=Math.hypot(wx,wy,wz);if(m<1e-6)return;
-  const ux=wx/m,uy=wy/m,uz=wz/m,c=Math.cos(m*dt),s=Math.sin(m*dt),k=1-c;
-  for(const a of b.marks){const [x,y,z]=a,d=ux*x+uy*y+uz*z;a[0]=x*c+(uy*z-uz*y)*s+ux*d*k;a[1]=y*c+(uz*x-ux*z)*s+uy*d*k;a[2]=z*c+(ux*y-uy*x)*s+uz*d*k;}
+function advanceMarks(b,dt,qx=b.qx,qy=b.qy,z=b.z){
+ if(!b.marks)b.marks=initialMarks();
+ const wx=-qy/R,wy=qx/R,wz=z/R,m=Math.hypot(wx,wy,wz);if(m<1e-6)return;
+ const ux=wx/m,uy=wy/m,uz=wz/m,c=Math.cos(m*dt),s=Math.sin(m*dt),k=1-c;
+ for(const a of b.marks){const [x,y,z]=a,d=ux*x+uy*y+uz*z;a[0]=x*c+(uy*z-uz*y)*s+ux*d*k;a[1]=y*c+(uz*x-ux*z)*s+uy*d*k;a[2]=z*c+(ux*y-uy*x)*s+uz*d*k;}
 }
 function fresh(){return [{x:710,y:1050},{x:710,y:710},{x:2130,y:710}].map(b=>({...b,vx:0,vy:0,qx:0,qy:0,z:0,marks:initialMarks()}));}
-function makeShot(balls,cue,angle,power,sx=0,sy=0){const bs=balls.map(b=>({x:b.x,y:b.y,vx:0,vy:0,qx:0,qy:0,z:0,marks:b.marks?.map(a=>a.slice())}));let b=bs[cue],v=84*power;b.vx=Math.cos(angle)*v;b.vy=Math.sin(angle)*v;// q is the planar rolling velocity associated with horizontal angular velocity; z = R*omega_z.
-// The displayed right tip is right of the shot direction, which gives negative z in canvas coordinates.
-let mag=Math.hypot(sx,sy);if(mag>.78){sx*=.78/mag;sy*=.78/mag}let top=sy*2.5;b.qx=b.vx*top;b.qy=b.vy*top;b.z=-sx*v*2.5;return {bs,cue,rails:0,mask:0,point:false,t:0,done:false,near:1e9,progress:0};}
-// Oblique cushion impact: approximate 3D contact at the elevated nose, with a common
-// Coulomb friction cone for longitudinal and lateral slip. Parameters are tunable,
-// not measurements of a specific carom table. All impulses are per unit ball mass.
-function cushion(b,nx,ny){
- const vn=b.vx*nx+b.vy*ny;if(vn>=0)return 0;const incoming=Math.hypot(b.vx,b.vy);
- const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty,qn=b.qx*nx+b.qy*ny,qt=b.qx*tx+b.qy*ty;
- const e=clamp(.91-Math.max(0,-vn-1800)*.000022,.76,.91),jn=-(1+e)*vn;
- const slipT=vt+NOSE_H*qt-NOSE_C*b.z,slipM=NOSE_H*vn+qn;
- let jt=-slipT/3.5,jm=-slipM/(2.5+NOSE_H*NOSE_H);
- const cap=RAIL_MU*jn/NOSE_C,mag=Math.hypot(jt,jm);if(mag>cap){jt*=cap/mag;jm*=cap/mag}
- const energy=b.vx*b.vx+b.vy*b.vy+.4*(b.qx*b.qx+b.qy*b.qy+b.z*b.z);
- b.vx+=jn*nx+jt*tx+NOSE_H*jm*nx;b.vy+=jn*ny+jt*ty+NOSE_H*jm*ny;
- b.qx+=2.5*(NOSE_H*jt*tx+jm*nx);b.qy+=2.5*(NOSE_H*jt*ty+jm*ny);b.z-=2.5*NOSE_C*jt;
- // The simplified impulse model must never create total kinetic energy.
- const after=b.vx*b.vx+b.vy*b.vy+.4*(b.qx*b.qx+b.qy*b.qy+b.z*b.z);
- if(after>energy&&after>0){const scale=Math.sqrt(energy/after);b.vx*=scale;b.vy*=scale;b.qx*=scale;b.qy*=scale;b.z*=scale;}
- // More direct rail hits dissipate more translation; glancing impacts stay lively.
- impactLimit(b,incoming*(1-.065*Math.abs(vn)/Math.max(incoming,1)));
- return -vn;
+function makeShot(balls,cue,angle,power,sx=0,sy=0){
+ const bs=balls.map(b=>({x:b.x,y:b.y,vx:0,vy:0,qx:0,qy:0,z:0,marks:b.marks?.map(a=>a.slice())}));
+ let b=bs[cue],v=84*power;b.vx=Math.cos(angle)*v;b.vy=Math.sin(angle)*v;
+ // q is R times the rolling angular velocity expressed in the horizontal plane.
+ // A sphere's I=2/5 mR² gives 2.5 times the offset-scaled initial spin.
+ let mag=Math.hypot(sx,sy);if(mag>.78){sx*=.78/mag;sy*=.78/mag}let top=sy*2.5;b.qx=b.vx*top;b.qy=b.vy*top;b.z=-sx*v*2.5;
+ return {bs,cue,rails:0,mask:0,point:false,t:0,done:false,near:1e9,progress:0}
 }
-const CONTACT_ADVANCE=1.25;
-function physics(s,dt=DT,onHit=null,track=false){
- if(s.done)return;let nearTravel=0;const bs=s.bs;
- for(let i=0;i<3;i++){let b=bs[i],dx=b.vx*dt,dy=b.vy*dt;
-  if(dx<0&&b.x-R<=-dx+.04||dx>0&&W-R-b.x<=dx+.04||dy<0&&b.y-R<=-dy+.04||dy>0&&H-R-b.y<=dy+.04)nearTravel=Math.max(nearTravel,Math.hypot(dx,dy));
-  for(let j=i+1;j<3;j++){let c=bs[j],rv=Math.hypot(b.vx-c.vx,b.vy-c.vy)*dt+.04,xx=b.x-c.x,yy=b.y-c.y;if(xx*xx+yy*yy<=(2*R+rv)*(2*R+rv))nearTravel=Math.max(nearTravel,rv)}
+function kinetic(b){return b.vx*b.vx+b.vy*b.vy+.4*(b.qx*b.qx+b.qy*b.qy+b.z*b.z)}
+// Integrate cloth sliding until v=q, then rolling for the remaining time.
+// Constant sliding acceleration gives exact linear displacement during sliding;
+// rolling resistance includes a mild speed-dependent term.
+function motion(b,dt,m){
+ let vx=b.vx,vy=b.vy,qx=b.qx,qy=b.qy,z=b.z,dx=0,dy=0,rem=dt;
+ if(vx||vy||qx||qy){
+  const sx=vx-qx,sy=vy-qy,sl=Math.sqrt(sx*sx+sy*sy);
+  if(sl>1e-8){
+   let t=Math.min(rem,sl/(3.5*SLIDE)),jx=SLIDE*t*sx/sl,jy=SLIDE*t*sy/sl;
+   dx=(vx-.5*jx)*t;dy=(vy-.5*jy)*t;vx-=jx;vy-=jy;qx+=2.5*jx;qy+=2.5*jy;rem-=t;
+   if(rem>1e-12){qx=vx;qy=vy}
+  }
+  if(rem>1e-12){
+   let v=Math.sqrt(vx*vx+vy*vy);
+   if(v>1e-9){
+    const d=ROLL+ROLL_SPEED*v,t=Math.min(rem,v/d),vn=Math.max(0,v-d*t),dist=(v+vn)*.5*t,f=dist/v;
+    dx+=vx*f;dy+=vy*f;vx*=vn/v;vy*=vn/v;qx=vx;qy=vy
+   }else{vx=vy=qx=qy=0}
+  }
  }
- const n=Math.min(24,Math.max(1,Math.ceil(nearTravel/CONTACT_ADVANCE)));
- for(let k=0;k<n&&!s.done;k++)physicsStep(s,dt/n,onHit,track);
+ z=Math.sign(z)*Math.max(0,Math.abs(z)-(SPIN_DRAG+SPIN_SPEED*Math.abs(z))*dt);
+ m.dx=dx;m.dy=dy;m.vx=vx;m.vy=vy;m.qx=qx;m.qy=qy;m.z=z;return m
 }
-function physicsStep(s,dt=DT,onHit=null,track=false){if(s.done)return;s.t+=dt;let bs=s.bs;
-for(let i=0;i<3;i++){let b=bs[i],sx=b.vx-b.qx,sy=b.vy-b.qy,sl=Math.hypot(sx,sy);if(sl>0.001){
- // Friction can accelerate a following or drawing cue ball; after contact
- // relax surplus spin and build translation progressively instead of surging.
- const propel=b.afterImpact&&(b.vx*sx+b.vy*sy<0||Math.hypot(b.vx,b.vy)<80);
- let j=Math.min((propel?SLIDE_ACCEL:SLIDE)*dt,sl/3.5),jx=j*sx/sl,jy=j*sy/sl;
- b.vx-=jx;b.vy-=jy;b.qx+=2.5*jx;b.qy+=2.5*jy;
- if(propel){let k=1-Math.exp(-CONTACT_SPIN_RELAX*dt);b.qx+=(b.vx-b.qx)*k;b.qy+=(b.vy-b.qy)*k;}
- if(b.afterImpact)limitTranslation(b,b.speedCeiling);
+function applyMotion(b,m,dt,visible){
+ if(visible)advanceMarks(b,dt,(b.qx+m.qx)*.5,(b.qy+m.qy)*.5,(b.z+m.z)*.5);
+ b.x+=m.dx;b.y+=m.dy;b.vx=m.vx;b.vy=m.vy;b.qx=m.qx;b.qy=m.qy;b.z=m.z
 }
-if(Math.hypot(b.vx-b.qx,b.vy-b.qy)<.03){let v=Math.hypot(b.vx,b.vy),f=v?Math.max(0,1-(ROLL+ROLL_SPEED*v)*dt/v):0;b.vx*=f;b.vy*=f;b.qx=b.vx;b.qy=b.vy;}// Distributed cloth contact slowly drains vertical-axis spin; no artificial per-tick reversal.
-b.z=Math.sign(b.z)*Math.max(0,Math.abs(b.z)-SPIN_DRAG*dt);b.x+=b.vx*dt;b.y+=b.vy*dt;
-for(let k=0;k<4;k++){let f=0;if(k===0&&b.x<R){b.x=R;f=cushion(b,1,0)}else if(k===1&&b.x>W-R){b.x=W-R;f=cushion(b,-1,0)}else if(k===2&&b.y<R){b.y=R;f=cushion(b,0,1)}else if(k===3&&b.y>H-R){b.y=H-R;f=cushion(b,0,-1)}if(f>1){if(i===s.cue){s.rails++;if(s.railHits)s.railHits.push({x:b.x,y:b.y,k,t:s.t,mask:s.mask})}if(onHit&&f>25)onHit('rail',f);}}}
-for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){let a=bs[i],b=bs[j],dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2>=4*R*R)continue;let d=Math.sqrt(d2),nx=d>1e-9?dx/d:1,ny=d>1e-9?dy/d:0,over=(2*R-d)/2+.0001;a.x-=nx*over;a.y-=ny*over;b.x+=nx*over;b.y+=ny*over;let rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rel<-.001){const incoming=Math.hypot(a.vx,a.vy,b.vx,b.vy),cueHit=i===s.cue||j===s.cue,cvx=i===s.cue?a.vx-b.vx:b.vx-a.vx,cvy=i===s.cue?a.vy-b.vy:b.vy-a.vy,contactThickness=cueHit?clamp(1-Math.abs(cvx*ny-cvy*nx)/Math.max(1e-9,Math.hypot(cvx,cvy)),0,1):0,e=clamp(.95-Math.max(0,-rel-2000)*.00001,.88,.95);
- let imp=-(1+e)*rel/2,tx=-ny,ty=nx,slip=(b.vx-a.vx)*tx-(a.z+b.z);
- // At spherical contact, vertical slip also transfers / dissipates the
- // horizontal-axis spin. A common friction cone avoids double counting.
- const slipZ=(a.qx+b.qx)*nx+(a.qy+b.qy)*ny;
- let jt=-slip/7,jz=-slipZ/5,cap=imp*BALL_MU,mag=Math.hypot(jt,jz);
- if(mag>cap){jt*=cap/mag;jz*=cap/mag;}
+// Cushion normal impulse and meridional/tangential friction are solved together,
+// keeping the target normal restitution and the shared Coulomb friction cone.
+// The elevated nose's radial impulse has no torque; tangential impulses do.
+function cushion(b,nx,ny){
+ const vn=b.vx*nx+b.vy*ny;if(vn>=-1e-8)return 0;
+ const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty,qn=b.qx*nx+b.qy*ny,qt=b.qx*tx+b.qy*ty;
+ const e=clamp(.895-Math.max(0,-vn-1200)*.000019,.75,.895)*clamp(-vn/25,0,1),jn=-(1+e)*vn;
+ const slipT=vt+NOSE_H*qt-NOSE_C*b.z;
+ let jt=-slipT/3.5,jm=-(qn-NOSE_H*e*vn)/2.5;
+ const mu=.17+.025/(1+Math.abs(vn)/1500);
+ const mag=Math.hypot(jt,jm);
+ // Radial impulse P=(jn-h*jm)/c; solve scale*|Jt| <= mu*P.
+ const scale=mag>0?Math.min(1,mu*jn/(NOSE_C*mag+mu*NOSE_H*jm)):1;
+ jt*=scale;jm*=scale;
+ // A very strong side spin can feed translation at a cushion. Limit only
+ // that spin-to-tangent impulse to a passive rebound (not the ball's spin).
+ // The normal restitution and friction-cone inequality remain satisfied.
+ const incoming=Math.hypot(vn,vt),tangentCap=Math.sqrt(Math.max(0,incoming*incoming-(e*vn)*(e*vn)));
+ if(Math.abs(vt+jt)>tangentCap)jt=Math.sign(vt+jt)*tangentCap-vt;
+ const energy=kinetic(b);
+ b.vx+=jn*nx+jt*tx;b.vy+=jn*ny+jt*ty;
+ b.qx+=2.5*(NOSE_H*jt*tx+jm*nx);b.qy+=2.5*(NOSE_H*jt*ty+jm*ny);b.z-=2.5*NOSE_C*jt;
+ // Conservative safeguard for the simplified constrained 3D model.
+ const after=kinetic(b);if(after>energy&&after>0){let f=Math.sqrt(energy/after);b.vx*=f;b.vy*=f;b.qx*=f;b.qy*=f;b.z*=f}
+ return -vn
+}
+// Equal-mass sphere impact, with speed-sensitive restitution and a shared
+// friction cone for tangential/vertical slip. Opposite impulses preserve
+// translational momentum; spin may restore speed gradually through cloth friction.
+function collideBalls(a,b,nx,ny){
+ const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rel>=-1e-8)return 0;
+ const e=clamp(.965-Math.max(0,-rel-1500)*.000006,.92,.965)*clamp(-rel/25,0,1),imp=-(1+e)*rel/2,tx=-ny,ty=nx;
+ const slip=(b.vx-a.vx)*tx+(b.vy-a.vy)*ty-(a.z+b.z),slipZ=(a.qx+b.qx)*nx+(a.qy+b.qy)*ny;
+ const speed=Math.hypot(slip,slipZ),mu=.035+.045/(1+speed/900);
+ let jt=-slip/7,jz=-slipZ/5,cap=imp*mu,mag=Math.hypot(jt,jz);if(mag>cap){jt*=cap/mag;jz*=cap/mag}
  a.vx-=imp*nx+jt*tx;a.vy-=imp*ny+jt*ty;b.vx+=imp*nx+jt*tx;b.vy+=imp*ny+jt*ty;
  a.z-=2.5*jt;b.z-=2.5*jt;a.qx+=2.5*jz*nx;a.qy+=2.5*jz*ny;b.qx+=2.5*jz*nx;b.qy+=2.5*jz*ny;
- // Total incoming translation sets a ceiling for the first recovery phase.
- impactLimit(a,incoming*.985);impactLimit(b,incoming*.985);
- if(cueHit&&s.contactHits){const obj=i===s.cue?j:i,cb=bs[s.cue],ob=bs[obj],u=Math.hypot(cb.vx,cb.vy),v=Math.hypot(ob.vx,ob.vy),separation=u>10&&v>10?Math.acos(clamp((cb.vx*ob.vx+cb.vy*ob.vy)/(u*v),-1,1))*180/Math.PI:null;s.contactHits.push({obj,rails:s.rails,t:s.t,x:cb.x,y:cb.y,thickness:contactThickness,separation,mask:s.mask})}
- if(onHit&&-rel>25)onHit('ball',-rel);if(i===s.cue||j===s.cue){let obj=i===s.cue?j:i,old=s.mask;s.mask|=1<<obj;if(old!==s.mask&&old!==0)s.point=s.rails>=3;}}}
-if(onHit)for(const b of bs)advanceMarks(b,dt);
-if(track){let n=s.mask?((s.mask&(s.mask-1))?2:1):0;s.progress=Math.max(s.progress,n*500+Math.min(s.rails,3)*65);if(n===1&&s.rails>=3){let c=bs[s.cue];for(let i=0;i<3;i++)if(i!==s.cue&&!(s.mask&(1<<i))){let d=Math.hypot(c.x-bs[i].x,c.y-bs[i].y)-2*R;s.near=Math.min(s.near,d);}}}
-if(s.t>38||bs.every(b=>Math.hypot(b.vx,b.vy)<.7&&Math.hypot(b.qx,b.qy)<.7)){s.done=true;for(let b of bs)b.vx=b.vy=b.qx=b.qy=b.z=0;}}
+ return -rel
+}
+const IMPACT_EPS=1e-9,CONTACT_SLOP=.001;
+// Continuous collision detection on the displacement chord over one 480 Hz
+// interval. Cloth acceleration is integrated before computing the chord and
+// again at the located impact time. Chord curvature error is sub-millimetric.
+function firstImpact(bs,ms,hit){
+ let best=1+IMPACT_EPS,type=0,ii=-1,jj=-1;
+ for(let i=0;i<3;i++){
+  const b=bs[i],m=ms[i],x=b.x,y=b.y,dx=m.dx,dy=m.dy;
+  let f=Infinity,k=-1;
+  if(dx<-IMPACT_EPS&&x+dx<=R+IMPACT_EPS){f=(R-x)/dx;k=0}
+  else if(dx>IMPACT_EPS&&x+dx>=W-R-IMPACT_EPS){f=(W-R-x)/dx;k=1}
+  if(k>=0&&f<best){best=Math.max(0,f);ii=i;jj=k;type=1}
+  f=Infinity;k=-1;
+  if(dy<-IMPACT_EPS&&y+dy<=R+IMPACT_EPS){f=(R-y)/dy;k=2}
+  else if(dy>IMPACT_EPS&&y+dy>=H-R-IMPACT_EPS){f=(H-R-y)/dy;k=3}
+  if(k>=0&&f<best-IMPACT_EPS){best=Math.max(0,f);ii=i;jj=k;type=1}
+ }
+ for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){
+  const a=bs[i],b=bs[j],ma=ms[i],mb=ms[j],x=b.x-a.x,y=b.y-a.y,dx=mb.dx-ma.dx,dy=mb.dy-ma.dy;
+  // Broad phase avoids quadratic work for far balls.
+  if(Math.abs(x)>DIAM+Math.abs(dx)||Math.abs(y)>DIAM+Math.abs(dy))continue;
+  const u=dx*dx+dy*dy,dot=x*dx+y*dy;if(dot>=-IMPACT_EPS||u<1e-16)continue;
+  const c=x*x+y*y-DIAM2,disc=dot*dot-u*c;if(disc<0)continue;
+  const f=c<=0?0:c/(-dot+Math.sqrt(Math.max(0,disc)));
+  // Rail before ball on an exact tie, and stable pair order.
+  if(f>=-IMPACT_EPS&&(f<best-IMPACT_EPS||!type&&f<=1+IMPACT_EPS)){best=Math.max(0,f);ii=i;jj=j;type=2}
+ }
+ if(!type||best>1+IMPACT_EPS)return false;
+ hit.f=clamp(best,0,1);hit.i=ii;hit.j=jj;hit.type=type;return true
+}
+function snapPair(a,b,target=DIAM){
+ let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),nx=d>1e-10?dx/d:1,ny=d>1e-10?dy/d:0;
+ // Contact position correction is normally <0.01mm; distribute it
+ // without pushing a ball through a rail, including near-corner kisses.
+ const overlap=target-d;
+ a.x=clamp(a.x-nx*overlap*.5,R,W-R);a.y=clamp(a.y-ny*overlap*.5,R,H-R);
+ b.x=clamp(b.x+nx*overlap*.5,R,W-R);b.y=clamp(b.y+ny*overlap*.5,R,H-R);
+ for(let k=0;k<2;k++){let gap=target-Math.hypot(b.x-a.x,b.y-a.y);if(Math.abs(gap)<1e-7)break;
+  a.x=clamp(a.x-nx*gap,R,W-R);a.y=clamp(a.y-ny*gap,R,H-R);
+  gap=target-Math.hypot(b.x-a.x,b.y-a.y);b.x=clamp(b.x+nx*gap,R,W-R);b.y=clamp(b.y+ny*gap,R,H-R)
+ }
+ dx=b.x-a.x;dy=b.y-a.y;d=Math.hypot(dx,dy);return [d>1e-10?dx/d:nx,d>1e-10?dy/d:ny]
+}
+function resolveImpact(s,hit,onHit){
+ const bs=s.bs,a=bs[hit.i],cue=s.cue;
+ if(hit.type===1){
+  const k=hit.j,nx=k===0?1:k===1?-1:0,ny=k===2?1:k===3?-1:0;
+  if(k===0)a.x=R;else if(k===1)a.x=W-R;else if(k===2)a.y=R;else a.y=H-R;
+  const before=Math.hypot(a.vx,a.vy),f=cushion(a,nx,ny);
+  if(f>1){if(hit.i===cue){s.rails++;if(s.railHits)s.railHits.push({x:a.x,y:a.y,k,t:s.t,mask:s.mask,before,after:Math.hypot(a.vx,a.vy)})}if(onHit&&f>25)onHit('rail',f)}
+  // Microscopic separation avoids zero-time retriggers on a spinning/resting
+  // contact. The recorded event above still uses the exact rail coordinate.
+  a.x=clamp(a.x+nx*CONTACT_SLOP,R,W-R);a.y=clamp(a.y+ny*CONTACT_SLOP,R,H-R);
+  return f>1e-8
+ }
+ const b=bs[hit.j],[nx,ny]=snapPair(a,b),cueHit=hit.i===cue||hit.j===cue,cb=bs[cue],obj=hit.i===cue?hit.j:hit.i;
+ const cvx=hit.i===cue?a.vx-b.vx:b.vx-a.vx,cvy=hit.i===cue?a.vy-b.vy:b.vy-a.vy;
+ const thickness=cueHit?clamp(1-Math.abs(cvx*ny-cvy*nx)/Math.max(1e-9,Math.hypot(cvx,cvy)),0,1):0,before=cueHit?Math.hypot(cb.vx,cb.vy):0;
+ const f=collideBalls(a,b,nx,ny);if(f<=1e-8){snapPair(a,b,DIAM+CONTACT_SLOP);return false}
+ if(cueHit){
+  if(s.contactHits&&(f>.05||!(s.mask&(1<<obj)))){const ob=bs[obj],u=Math.hypot(cb.vx,cb.vy),v=Math.hypot(ob.vx,ob.vy),separation=u>10&&v>10?Math.acos(clamp((cb.vx*ob.vx+cb.vy*ob.vy)/(u*v),-1,1))*180/Math.PI:null;
+   s.contactHits.push({obj,rails:s.rails,t:s.t,x:cb.x,y:cb.y,thickness,separation,mask:s.mask,before,after:u})
+  }
+  const old=s.mask;s.mask|=1<<obj;if(old!==s.mask&&old!==0)s.point=s.rails>=3
+ }
+ snapPair(a,b,DIAM+CONTACT_SLOP);if(onHit&&f>25)onHit('ball',f);return true
+}
+function physics(s,dt=DT,onHit=null,track=false){
+ if(s.done)return;
+ const bs=s.bs,ms=s._motion||(s._motion=[{},{},{}]),hit=s._impact||(s._impact={}),target=s.t+dt;
+ let rem=dt,budget=0;
+ while(rem>1e-10){
+  for(let i=0;i<3;i++)motion(bs[i],rem,ms[i]);
+  if(!firstImpact(bs,ms,hit)){
+   for(let i=0;i<3;i++)applyMotion(bs[i],ms[i],rem,onHit);
+   s.t+=rem;break
+  }
+  const advance=hit.f*rem;
+  if(advance>1e-10){for(let i=0;i<3;i++)applyMotion(bs[i],motion(bs[i],advance,ms[i]),advance,onHit);s.t+=advance;rem-=advance}
+  const applied=resolveImpact(s,hit,onHit);
+  // A reversal can be inside the interval even if the chord begins at contact.
+  // Move a tiny amount of time in that degenerate case, then re-detect.
+  if(!applied||++budget>24){
+   const tiny=Math.min(rem,1e-6);
+   if(tiny<=0)break;
+   if(budget>24){s.contactFallbacks=(s.contactFallbacks||0)+1;budget=0}
+   for(let i=0;i<3;i++){let b=bs[i];applyMotion(b,motion(b,tiny,ms[i]),tiny,onHit);b.x=clamp(b.x,R,W-R);b.y=clamp(b.y,R,H-R)}
+   rem-=tiny;s.t+=tiny
+  }
+ }
+ s.t=target;
+ for(const b of bs){b.x=clamp(b.x,R,W-R);b.y=clamp(b.y,R,H-R)}
+ if(track){let n=s.mask?((s.mask&(s.mask-1))?2:1):0;s.progress=Math.max(s.progress,n*500+Math.min(s.rails,3)*65);if(n===1&&s.rails>=3){let c=bs[s.cue];for(let i=0;i<3;i++)if(i!==s.cue&&!(s.mask&(1<<i))){let d=Math.hypot(c.x-bs[i].x,c.y-bs[i].y)-DIAM;s.near=Math.min(s.near,d);}}}
+ if(s.t>38||bs.every(b=>Math.hypot(b.vx,b.vy)<.7&&Math.hypot(b.qx,b.qy)<.7)){s.done=true;for(let b of bs)b.vx=b.vy=b.qx=b.qy=b.z=0}
+}
 function evaluate(balls,cue,c){let s=makeShot(balls,cue,c.a,c.p,c.x,c.y);while(!s.done){physics(s,DT,null,true);if(s.point)return 10000+Math.max(0,150-s.rails*9)-c.p*.3;if(s.mask&&(s.mask&(s.mask-1))&&!s.point)return -50+s.rails;}return s.progress+(s.near<1e8?250/(1+Math.max(0,s.near)/35):0);}
 function makeSearch(balls,cue,level,seed=12345){let r=seed>>>0||1;const rand=()=>{r^=r<<13;r^=r>>>17;r^=r<<5;return (r>>>0)/4294967296};const count={easy:100,normal:560,hard:1350}[level]||560,base=[],best=[];const cueBall=balls[cue];for(let i=0;i<3;i++)if(i!==cue){let b=balls[i],d=Math.hypot(b.x-cueBall.x,b.y-cueBall.y),a=Math.atan2(b.y-cueBall.y,b.x-cueBall.x),h=Math.asin(Math.min(.99,2*R/d));for(let k=-4;k<=4;k++)base.push(a+h*k/4);for(let mx=-1;mx<=1;mx++)for(let my=-1;my<=1;my++)if(mx||my){let xx=mx<0?2*R-b.x:mx>0?2*(W-R)-b.x:b.x,yy=my<0?2*R-b.y:my>0?2*(H-R)-b.y:b.y;base.push(Math.atan2(yy-cueBall.y,xx-cueBall.x));}}
 let index=0,limit=count,found=null;return {next(){if(index>=limit)return true;let c;if(index<count*.65){let a=index%3===0?rand()*TAU:base[Math.floor(rand()*base.length)]+(rand()-.5)*.09;c={a,p:12+rand()*88,x:(rand()-.5)*1.1,y:(rand()-.5)*1.25};}else{let q=best[Math.floor(rand()*Math.min(best.length,12))];if(!q)q={a:rand()*TAU,p:70,x:0,y:0};let m=index<count*.85?1:.25;c={a:q.a+(rand()-.5)*.11*m,p:clamp(q.p+(rand()-.5)*22*m,5,100),x:clamp(q.x+(rand()-.5)*.48*m,-.72,.72),y:clamp(q.y+(rand()-.5)*.48*m,-.72,.72)};}let mag=Math.hypot(c.x,c.y);if(mag>.78){c.x*=.78/mag;c.y*=.78/mag}c.score=evaluate(balls,cue,c);best.push(c);best.sort((a,b)=>b.score-a.score);if(best.length>20)best.pop();index++;if(c.score>=10000){found=c;return true}return index>=limit;},get result(){return found||best[0]||{a:0,p:65,x:0,y:0,score:0}},get progress(){return Math.round(index/limit*100)}};}
@@ -190,21 +287,21 @@ function drawTip(){tc.clearRect(0,0,180,180);let g=tc.createRadialGradient(64,54
 function frame(now){let elapsed=last?Math.min(.08,(now-last)/1000):0;last=now;if(replayView){advanceReplay(elapsed);requestAnimationFrame(frame);return}if(shot){acc+=elapsed;while(acc>=DT&&shot&&!shot.done){let n=shot.rails,k=shot.contactHits?.length;physics(shot,DT,sound);const contact=shot.rails!==n||shot.contactHits?.length!==k;traceSample(shot,contact);sampleReplay(shot,contact);acc-=DT}update();if(shot.done){acc=0;finish()}}else acc=0;schedulePrediction();draw();requestAnimationFrame(frame)}
 function aim(e){if(busy())return;let r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*3040-100,y=(e.clientY-r.top)/r.height*1620-100,b=balls[turn];if(practiceAim(e,x,y))return;if(Math.hypot(x-b.x,y-b.y)>R)angle=Math.atan2(y-b.y,x-b.x);if(isPractice())practiceReadout()}function tipAim(e){if(busy()||editMode||practiceFinished)return;let r=tip.getBoundingClientRect(),x=((e.clientX-r.left)/r.width*180-90)/76,y=(90-(e.clientY-r.top)/r.height*180)/76,d=Math.hypot(x,y);if(d>.78){x*=.78/d;y*=.78/d}spinX=x;spinY=y;drawTip()}
 for(let [el,fn] of [[cv,aim],[tip,tipAim]]){el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);fn(e)});el.addEventListener('pointermove',e=>{if(el.hasPointerCapture(e.pointerId))fn(e)})}$('power').oninput=()=>{$('power').value=Math.round(+$('power').value);$('pv').value=$('power').value+'%'};$('center').onclick=()=>{spinX=spinY=0;drawTip()};function humanShoot(){if(!busy()){enableAudio();shoot(angle,+$('power').value,spinX,spinY)}}$('shoot').onclick=humanShoot;$('reset').onclick=()=>{reset();$('settings').close()};$('again').onclick=()=>reset();$('openSettings').onclick=()=>$('settings').showModal();$('closeSettings').onclick=()=>$('settings').close();$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();return}if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();try{await screen.orientation?.lock?.('landscape')}catch(e){}}else $('message').textContent='브라우저 전체화면 미지원 · 가로로 돌려주세요'}catch(e){$('message').textContent='가로 화면으로 돌려주세요'}};document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'전체화면 해제':'전체화면'});for(let [id,d] of [['left',-.1],['right',.1],['left2',-1],['right2',1]])$(id).onclick=()=>{if(!busy()&&!editMode&&!practiceFinished){angle+=d*Math.PI/180;if(isPractice())practiceReadout()}};for(let id of ['mode','level','goal'])$(id).onchange=()=>{if(id==='mode'&&$('mode').value==='practice'){$('settings').close();$('drill').value=drillId;drillHelp();$('practiceDialog').showModal()}else reset()};document.addEventListener('keydown',e=>{if(e.target.matches('input,button,select')||busy()||editMode||$('settings').open||$('practiceDialog').open||replayView)return;if(e.code==='Space'){e.preventDefault();humanShoot()}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(practiceFinished)return;e.preventDefault();angle+=(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?1:.1)*Math.PI/180}});
-// V0.4.7 — independent practice mode, sharing the match physics engine.
+// V0.5 — independent practice mode, sharing the match physics engine.
 const D=W/8,FRAME=82,drills={
- back1:{"bs":[{"x":1990,"y":1000},{"x":1560,"y":1280},{"x":1260,"y":970}],"a":-3.0320131613463714,"p":62,"sx":-0.45,"sy":0.1,"rails":[2,0,3],"kind":"position","title":"뒤돌리기 1","note":"얇은 두께와 회전으로 장–단–장","refThickness":18},
+ back1:{"bs":[{"x":1990,"y":1000},{"x":1560,"y":1280},{"x":1260,"y":970}],"a":-3.032136095880819,"p":62,"sx":-0.4144686581916176,"sy":0.12038875055732207,"rails":[2,0,3],"kind":"position","title":"뒤돌리기 1","note":"얇은 두께와 회전으로 장–단–장","refThickness":19},
  back2:{"bs":[{"x":2240,"y":1190},{"x":760,"y":1070},{"x":1510,"y":960}],"a":-2.7808776147599397,"p":81,"sx":-0.6,"sy":0.25,"rails":[2,0,3],"kind":"position","title":"뒤돌리기 2","note":"긴 장–단–장 경로의 힘 조절","refThickness":30},
- front1:{"bs":[{"x":1250,"y":950},{"x":160,"y":1050},{"x":2570,"y":1190}],"a":0.14861692289152093,"p":55,"sx":0,"sy":0.55,"rails":[1,2,0],"kind":"position","title":"앞돌리기 1","note":"밀어치는 당점으로 단–장–단","refThickness":31},
- front2:{"bs":[{"x":1470,"y":830},{"x":170,"y":1030},{"x":2470,"y":1040}],"a":0.16558211570329207,"p":80,"sx":0.3,"sy":0.55,"rails":[1,2,0],"kind":"position","title":"앞돌리기 2","note":"긴 거리에서 단–장–단","refThickness":31},
+ front1:{"bs":[{"x":1250,"y":950},{"x":160,"y":1050},{"x":2570,"y":1190}],"a":0.14688589822413306,"p":55,"sx":-0.009729546762537213,"sy":0.5461654165992513,"rails":[1,2,0],"kind":"position","title":"앞돌리기 1","note":"밀어치는 당점으로 단–장–단","refThickness":28},
+ front2:{"bs":[{"x":1470,"y":830},{"x":170,"y":1030},{"x":2470,"y":1040}],"a":0.16216508033525373,"p":82,"sx":0.26035299673676493,"sy":0.6217561355442741,"rails":[1,2,0],"kind":"position","title":"앞돌리기 2","note":"긴 거리에서 단–장–단","refThickness":26},
  side1:{"bs":[{"x":480,"y":580},{"x":2450,"y":1280},{"x":1030,"y":430}],"a":-0.32752554642563747,"p":44,"sx":0.6,"sy":0.2,"rails":[2,1,3],"kind":"position","title":"옆돌리기 1","note":"1적구 옆면으로 장–단–장","refThickness":43},
  side2:{"bs":[{"x":700,"y":640},{"x":2490,"y":1290},{"x":1250,"y":430}],"a":-0.40271891106994384,"p":58,"sx":0.5,"sy":0.25,"rails":[2,1,3],"kind":"position","title":"옆돌리기 2","note":"두꺼운 두께에서 옆으로 분리","refThickness":63},
- big1:{"bs":[{"x":1170,"y":1060},{"x":2060,"y":200},{"x":2100,"y":720}],"a":-0.3786859441004313,"p":58,"sx":-0.25,"sy":0.35,"rails":[2,3,1,2],"kind":"position","title":"대회전 1","note":"당구대를 크게 돌려 4쿠션","refThickness":55},
- big2:{"bs":[{"x":1100,"y":590},{"x":770,"y":1300},{"x":1840,"y":550}],"a":-0.0028842816083413866,"p":89,"sx":0.5,"sy":0.3,"rails":[3,1,2,3],"kind":"position","title":"대회전 2","note":"긴 4쿠션 코스의 거리 조절","refThickness":38},
- five50:{kind:'five',start:50,aim:30,arrival:20,t:.15,p:40,sx:-.48,sy:0},
- five40:{kind:'five',start:40,aim:20,arrival:20,t:.15,p:35,sx:-.6,sy:.45},
- five30:{kind:'five',start:50,aim:20,arrival:30,t:.15,p:70,sx:-.6,sy:0},
- plus7:{kind:'plus',start:2,aim:5,arrival:7,t:.4,p:45,sx:.4,sy:0},
- plus6:{kind:'plus',start:2,aim:4,arrival:6,t:.4,p:100,sx:.7,sy:0},
+ big1:{"bs":[{"x":1170,"y":1060},{"x":2060,"y":200},{"x":2100,"y":720}],"a":-0.37960323724226025,"p":67,"sx":-0.2773080570215825,"sy":0.2492017937125638,"rails":[2,3,1,2],"kind":"position","title":"대회전 1","note":"당구대를 크게 돌려 4쿠션","refThickness":53},
+ big2:{"bs":[{"x":1100,"y":590},{"x":770,"y":1300},{"x":1840,"y":550}],"a":-0.0016337259871141373,"p":89,"sx":0.41723991374019537,"sy":0.2639303195814136,"rails":[3,1,2,3],"kind":"position","title":"대회전 2","note":"긴 4쿠션 코스의 거리 조절","refThickness":37},
+ five50:{kind:'five',start:50,aim:30,arrival:20,t:0.15,p:54,sx:-0.5177808760851621,sy:0.03871958078816533},
+ five40:{kind:'five',start:40,aim:20,arrival:20,t:0.15,p:35,sx:-0.48967835954226413,sy:0.5116002283581458},
+ five30:{kind:'five',start:50,aim:20,arrival:30,t:0.15,p:52,sx:-0.7040512258301683,sy:0.09453225044185473},
+ plus7:{kind:'plus',start:2,aim:5,arrival:7,t:0.4,p:65,sx:0.2554517204174772,sy:0.4032501257443801},
+ plus6:{kind:'plus',start:2,aim:4,arrival:6,t:0.6179264231119305,p:41,sx:-0.1310215596078687,sy:0.7689169987182763},
  free:{kind:'free',p:35,sx:0,sy:0}
 };
 let drillId='back1',practiceBase=null,stats={attempts:0,success:0},editMode=false,dragBall=-1,practiceFinished=false,previousTrace=null,prediction=null,predictKey='',predictTimer=null,matchMode='ai';
@@ -527,7 +624,7 @@ function populateReplay(rec){
  $('replayDistance').textContent=(rec.distance/1000).toFixed(2)+'m';
  $('replayScoreRails').textContent=rec.scoringRails===null?'미도달':rec.scoringRails+'회';
  const first=rec.events.find(h=>h.type==='hit');
- $('replayDetail').textContent='수구 '+cueLabel(rec.cue)+' · 당점 '+touchLabel(rec.plan)+(first?' | 첫 목적구 두께 '+Math.round(first.thickness*100)+'%'+(first.separation==null?'':' · 분리각 '+first.separation.toFixed(0)+'°'):' | 목적구 접촉 없음');
+ $('replayDetail').textContent='수구 '+cueLabel(rec.cue)+' · 당점 '+touchLabel(rec.plan)+(first?' | 첫 목적구 두께 '+Math.round(first.thickness*100)+'%'+(first.separation==null?'':' · 분리각 '+first.separation.toFixed(0)+'°')+(Number.isFinite(first.before)?' · 충돌 속도 '+(first.before/1000).toFixed(2)+' → '+(first.after/1000).toFixed(2)+'m/s':''):' | 목적구 접촉 없음');
  $('replayEvents').innerHTML=rec.events.length?rec.events.map((h,i)=>'<button type="button" data-event="'+i+'"><span>'+(i+1)+'. '+replayEventLabel(h)+'</span><span>'+h.t.toFixed(3)+'초</span></button>').join(''):'<div class="help">기록된 충돌 없음</div>';
  $('replayRestore').textContent=isPractice()&&rec.mode==='practice'&&rec.drill===drillId?'선택 배치·샷 복원':'이 배치로 자유 연습';
  $('replayRestoreNote').textContent=replayRestoreNote(rec);

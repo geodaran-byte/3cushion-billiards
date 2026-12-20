@@ -63,3 +63,38 @@ drillId='five50';reset();q=defaultPractice(drillId);prediction=simulateForecast(
 console.log('Two-contact preview: mixed contacts, same-time cutoff, exact engine parity, no prediction after shooting or toggling, all modes OK.');
 }
 `,sandbox);
+
+// Live replay recording, analysis and restoration must never modify the game
+// during review, and must reproduce actual positions rather than forecasting.
+vm.runInContext(`
+{
+function playRecorded(){
+ while(!shot.done){let n=shot.rails,k=shot.contactHits.length;physics(shot,DT,sound);let c=shot.rails!==n||shot.contactHits.length!==k;traceSample(shot,c);sampleReplay(shot,c)}
+ const end=shot.bs.map(b=>[b.x,b.y]),points=shot.point,t=shot.t;finish();return {end,points,t}
+}
+$('mode').value='practice';drillId='back1';reset();let q=defaultPractice(drillId);
+assert($('replayBtn').disabled);shoot(q.a,q.p,q.sx,q.sy);assert(shot.replayRecord);assert(!replayHistory.length);
+let actual=playRecorded(),rec=replayHistory[0];assert(!$('replayBtn').disabled);assert(rec.frames.length>50);assert.equal(rec.duration,actual.t);assert.equal(rec.point,actual.points);assert(rec.point);assert.equal(rec.scoringRails,3);assert.equal(rec.events.filter(h=>h.type==='hit').length,2);
+const near=(a,b)=>Math.abs(a-b)<.001;
+assert(replayBallsAt(rec,0).every((b,i)=>near(b.x,q.bs[i].x)&&near(b.y,q.bs[i].y)));
+assert(replayBallsAt(rec,rec.duration).every((b,i)=>near(b.x,actual.end[i][0])&&near(b.y,actual.end[i][1])));
+for(let f of rec.frames.filter((_,i)=>i%100===0)){let bs=replayBallsAt(rec,f.t);assert(bs.every((b,i)=>near(b.x,f.data[i*11])&&near(b.y,f.data[i*11+1])))}
+let liveBefore=JSON.stringify({balls,scores,innings,stats,turn,practiceFinished});
+openReplay();assert(replayView&&$('replayDialog').open);assert(!canDrawGuide());assert.equal(replayView.t,0);
+$('replayPath').checked=true;drawReplay();jumpReplay(1);assert.equal(replayView.t,rec.events[0].t);jumpReplay(1);assert.equal(replayView.t,rec.events[1].t);jumpReplay(-1);assert.equal(replayView.t,rec.events[0].t);
+setReplayTime(0);$('replayPlay').onclick();$('replaySpeed').value='0.25';advanceReplay(.4);assert(near(replayView.t,.1));$('replayPlay').onclick();let paused=replayView.t;advanceReplay(1);assert.equal(replayView.t,paused);setReplayTime(rec.duration);assert(!replayView.playing);assert.equal(JSON.stringify({balls,scores,innings,stats,turn,practiceFinished}),liveBefore);
+closeReplay();assert(!replayView&&!$('replayDialog').open);assert.equal(JSON.stringify({balls,scores,innings,stats,turn,practiceFinished}),liveBefore);
+openReplay();restoreReplay();assert(!replayView);assert(!practiceFinished);assert.equal(stats.attempts,1);assert.equal(stats.success,1);assert.equal(angle,q.a);assert.equal(+$('power').value,q.p);assert.equal(spinX,q.sx);assert.equal(spinY,q.sy);assert.deepEqual(balls.map(b=>[b.x,b.y]),q.bs.map(b=>[b.x,b.y]));
+shoot(angle,+$('power').value,spinX,spinY);let repeated=playRecorded();assert.deepEqual(repeated.end,actual.end);assert.equal(stats.attempts,2);assert.equal(stats.success,2);
+// Bound history and ensure choosing an older completed shot does not change play.
+for(let i=0;i<8;i++){humanShoot();shoot(angle,5,0,0);playRecorded()}
+assert.equal(replayHistory.length,REPLAY_HISTORY);openReplay();$('replaySelect').value='5';$('replaySelect').onchange();assert.equal(replayView.rec,replayHistory[5]);closeReplay();
+// Match replay: opening during a subsequent shot pauses its simulation.
+$('mode').value='local';reset();balls=q.bs;turn=0;shoot(q.a,q.p,q.sx,q.sy);playRecorded();assert.equal(scores[0],1);shoot(0,50,0,0);let stamp=shot.t;openReplay();frame(100);frame(180);assert.equal(shot.t,stamp);closeReplay();frame(260);assert(shot.t>stamp);playRecorded();
+// AI shot timer is deferred while replay is open; review cannot trigger a hidden shot.
+$('mode').value='ai';reset();balls=q.bs;turn=0;shoot(q.a,q.p,q.sx,q.sy);playRecorded();turn=1;aiPlan={a:0,p:55.345,x:-.3,y:.2};openReplay();fireAI(token);assert(pendingAI===token);assert(!shot&&aiPlan);closeReplay();fireAI(token);assert(shot&&shot.cue===1);assert(!aiPlan);
+let aiActual=playRecorded();let aiRec=replayHistory[0];assert.equal(aiRec.cue,1);assert.equal(aiRec.plan.p,55.345);assert.equal(aiRec.who,'AI');
+openReplay();window.confirm=()=>false;restoreReplay();assert(replayView&&mode==='ai');window.confirm=()=>true;restoreReplay();assert(!replayView&&mode==='practice'&&drillId==='free');assert(!shot&&!aiPlan&&!thinking);assert.equal(+$('power').value,55.345);assert.equal(angle,aiRec.plan.a);assert.equal(spinX,aiRec.plan.x);assert.deepEqual(balls.map(b=>[b.x,b.y]),[aiRec.start[1],aiRec.start[0],aiRec.start[2]].map(b=>[b.x,b.y]));assert.equal(stats.attempts,0);assert.equal(replayHistory.length,0);
+console.log('Replay: completed shots, actual sampled positions, all-ball interpolation, collision steps, slow motion, immutable match, AI pause, exact restoration, history cap OK.');
+}
+`,sandbox);

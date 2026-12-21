@@ -214,3 +214,50 @@ new Function('assert',engine+`
  console.log('AI: five seeded normal-level opening searches scored with the new shared engine');
 }
 `)(assert);
+
+// V0.7.9: fixed 11-point match, precise 300-mm table zone and actual
+// cue-only passage, with conventional carom eligibility unchanged.
+new Function('assert',engine+`
+{
+ assert.equal(MATCH_GOAL,11);assert.equal(PLUS_RADIUS*2,300);
+ const bs=fresh();let z=newPlusZone(bs);
+ for(let i=0;i<100;i++){
+  assert(z.x>=PLUS_RADIUS&&z.x<=W-PLUS_RADIUS&&z.y>=PLUS_RADIUS&&z.y<=H-PLUS_RADIUS);
+  assert(bs.every(b=>Math.hypot(b.x-z.x,b.y-z.y)>PLUS_RADIUS+R));
+  const next=newPlusZone(bs,z);assert(Math.hypot(next.x-z.x,next.y-z.y)>PLUS_RADIUS);z=next
+ }
+ z={x:500,y:500};
+ assert.equal(zoneEntryFraction(200,500,600,0,z),.25);
+ assert.equal(zoneEntryFraction(200,650,600,0,z),.5);
+ assert.equal(zoneEntryFraction(200,650.01,600,0,z),null);
+ assert.equal(zoneEntryFraction(200,660,600,0,z),null,'edge of ball must NOT qualify');
+ assert.equal(zoneEntryFraction(500,500,0,0,z),null);
+ assert.equal(zoneEntryFraction(500,500,20,0,z),0,'a ball starting inside must actually move');
+ const trial=makeShot([{x:200,y:500},{x:200,y:500},{x:2600,y:1200}],0,0,20,0,0,z);
+ const m={dx:600,dy:0,vx:300,vy:0,qx:300,qy:0,z:0};
+ commitShotMotion(trial,1,m,1,false);assert(!trial.zoneHit,'object ball cannot qualify');
+ commitShotMotion(trial,0,m,1,false);assert(trial.zoneHit);assert.equal(trial.zoneHitAt,.25);
+ assert.equal(shotPoints(trial),0,'zone alone cannot score');
+ trial.t=2;trial.bs[0].x=200;commitShotMotion(trial,0,m,1,false);assert.equal(trial.zoneHitAt,.25,'one zone bonus per shot');
+ for(let railFirst of [false,true])for(let zoneHit of [false,true]){
+  assert.equal(shotPoints({point:false,railFirst,zoneHit}),0);
+  assert.equal(shotPoints({point:true,railFirst,zoneHit}),1+Number(railFirst)+Number(zoneHit))
+ }
+ const locked=makeShot(fresh(),0,0,20,0,0,z);locked.mask=6;locked.point=true;locked.bs[0].x=200;locked.bs[0].y=500;commitShotMotion(locked,0,m,1,false);
+ assert(!locked.zoneHit,'after the scoring contact no late zone bonus');
+ const q={a:2.920161676884541,p:99.80983807146549,x:0.3927318060770631,y:0.0617812923155725};
+ function full(zone){
+  let s=makeShot(fresh(),1,q.a,q.p,q.x,q.y,zone);s.railHits=[];s.contactHits=[];
+  while(!s.done)physics(s);return s
+ }
+ const withZone=full({x:1420,y:710}),without=full(null),outside=full({x:250,y:140});
+ assert(withZone.point&&withZone.railFirst&&withZone.zoneHit&&withZone.railHits[0].mask===0);
+ assert.equal(shotPoints(withZone),3);assert.equal(shotPoints(without),2);assert.equal(shotPoints(outside),2);
+ assert.deepEqual(withZone.bs,without.bs,'zone must not affect physical movement');assert.deepEqual(withZone.railHits,without.railHits);
+ assert.deepEqual(withZone.contactHits,without.contactHits);
+ const ai=makeSearch(fresh(),1,'normal',12345,{x:1420,y:710},11);while(!ai.next()){}
+ const cand=ai.result,play=makeShot(fresh(),1,cand.a,cand.p,cand.x,cand.y,{x:1420,y:710});while(!play.done)physics(play);
+ assert.equal(shotPoints(play),3,'AI finds actual 3-point shot with same rules');
+ console.log('PLUS ZONE + RULES OK: 100 new zones, exact centre sweep, tangent and near miss, object-only, failed shot, duplicate pass, post-score freeze, rail-first 2/3 and AI 3-point shot');
+}
+`)(assert);

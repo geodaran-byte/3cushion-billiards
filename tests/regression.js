@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8'),scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 const dashedCalls=[],overlapLabels=[];const ctx=new Proxy({fillText:(t,...args)=>{if(String(t).startsWith("두께 "))overlapLabels.push(t)},setLineDash:v=>dashedCalls.push(Array.from(v)),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})});
-const elements={};const elem=id=>elements[id]||=( {id,value:{mode:'ai',power:'24',level:'normal',goal:'10',drill:'five50'}[id]||'',textContent:'',checked:['guide','practiceGuide','practiceActual'].includes(id),classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},getContext:()=>ctx,getBoundingClientRect:()=>({left:0,top:0,width:760,height:405}),showModal(){this.open=true},close(){this.open=false}});
+const elements={};const elem=id=>elements[id]||=( {id,value:{mode:'ai',power:'24',level:'normal',goal:'11',drill:'five50'}[id]||'',textContent:'',checked:['guide','practiceGuide','practiceActual'].includes(id),classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},getContext:()=>ctx,getBoundingClientRect:()=>({left:0,top:0,width:760,height:405}),showModal(){this.open=true},close(){this.open=false}});
 const sandbox={console,document:{getElementById:elem,addEventListener(){},documentElement:{}},requestAnimationFrame(){},setTimeout(fn){return 1},clearTimeout(){},window:{},atob:s=>Buffer.from(s,"base64").toString("binary"),Math,performance,assert,dashedCalls,overlapLabels};
 vm.createContext(sandbox);vm.runInContext(scripts.join('\n'),sandbox);vm.runInContext(`
 assert.equal(mode,'ai');assert($('practiceBtn').hidden);draw();assert.equal($('playerLabel').textContent,'나');
@@ -90,7 +90,7 @@ shoot(angle,+$('power').value,spinX,spinY);let repeated=playRecorded();assert.de
 for(let i=0;i<8;i++){humanShoot();shoot(angle,5,0,0);playRecorded()}
 assert.equal(replayHistory.length,REPLAY_HISTORY);openReplay();$('replaySelect').value='5';$('replaySelect').onchange();assert.equal(replayView.rec,replayHistory[5]);closeReplay();
 // Match replay: opening during a subsequent shot pauses its simulation.
-$('mode').value='local';reset();balls=q.bs;turn=0;shoot(q.a,q.p,q.sx,q.sy);playRecorded();assert.equal(scores[0],1);shoot(0,50,0,0);let stamp=shot.t;openReplay();frame(100);frame(180);assert.equal(shot.t,stamp);closeReplay();frame(260);assert(shot.t>stamp);playRecorded();
+$('mode').value='local';reset();balls=q.bs;turn=0;shoot(q.a,q.p,q.sx,q.sy);playRecorded();assert.equal(scores[0],replayHistory[0].points);shoot(0,50,0,0);let stamp=shot.t;openReplay();frame(100);frame(180);assert.equal(shot.t,stamp);closeReplay();frame(260);assert(shot.t>stamp);playRecorded();
 // AI shot timer is deferred while replay is open; review cannot trigger a hidden shot.
 $('mode').value='ai';reset();balls=q.bs;turn=0;shoot(q.a,q.p,q.sx,q.sy);playRecorded();turn=1;aiPlan={a:0,p:55.345,x:-.3,y:.2};openReplay();fireAI(token);assert(pendingAI===token);assert(!shot&&aiPlan);closeReplay();fireAI(token);assert(shot&&shot.cue===1);assert(!aiPlan);
 let aiActual=playRecorded();let aiRec=replayHistory[0];assert.equal(aiRec.cue,1);assert.equal(aiRec.plan.p,55.345);assert.equal(aiRec.who,'AI');
@@ -245,5 +245,32 @@ vm.runInContext(`
  clearPrediction();draw();assert($('tipname').textContent.includes('측회전'));
  $('guide').checked=true;reset();
  console.log('SPIN TERMS OK: mirrored shots, all four cushions, flipped side english, perpendicular fallback, object-first with guide OFF, replay terminology');
+}
+`,sandbox);
+
+// V0.7.9 end-to-end match scoring through live shot and replay.
+vm.runInContext(`
+{
+ function complete(){while(!shot.done)physics(shot);const s=shot;finish();return s}
+ $('mode').value='local';reset();assert.equal(goal,11);let previous=plusZone;reset();assert(Math.hypot(plusZone.x-previous.x,plusZone.y-previous.y)>PLUS_RADIUS);
+ // Object-first, successful zone passage awards normal point +1.
+ let q=defaultPractice('back1');balls=q.bs;turn=0;plusZone={x:1690,y:967};
+ const z=plusZone;shoot(q.a,q.p,q.sx,q.sy);let s=complete();
+ assert(s.point&&!s.railFirst&&s.zoneHit);assert.equal(scores[0],2);assert.equal(turn,0);assert.equal(plusZone,z);
+ assert.equal(replayHistory[0].points,2);assert.deepEqual(replayHistory[0].zone,z);assert(replayHistory[0].zoneHitAt!==null);
+ assert($('message').textContent.includes('플러스존'));openReplay();assert($('replayResult').textContent.includes('2점'));closeReplay();assert.equal(scores[0],2);
+ // Fixed zone across alternating players; passing it without scoring is zero.
+ reset();balls=cloneLayout([{x:500,y:500},{x:2500,y:1200},{x:2400,y:200}]);plusZone={x:750,y:500};let z2=plusZone;
+ shoot(0,20,0,0);s=complete();assert(s.zoneHit&&!s.point);assert.equal(scores[0],0);assert.equal(turn,1);assert.equal(plusZone,z2);assert.equal(replayHistory[0].points,0);
+ // Cushion-first successful shot, through zone, is three points and wins.
+ for(const start of [8,10]){
+  reset();turn=1;plusZone={x:1420,y:710};scores=[7,start];
+  shoot(2.920161676884541,99.80983807146549,.3927318060770631,.0617812923155725);s=complete();
+  assert.equal(shotPoints(s),3);assert.equal(scores[1],start+3);assert(over);assert($('winner').textContent.includes('승리'));assert.equal(replayHistory[0].points,3);assert.equal(turn,1);
+ }
+ // Practice mode remains traditional, with no random zone or match bonus.
+ $('mode').value='practice';drillId='back1';reset();assert.equal(plusZone,null);q=defaultPractice(drillId);shoot(q.a,q.p,q.sx,q.sy);s=complete();assert(s.point&&s.zone===null);assert.equal(stats.success,1);
+ $('mode').value='local';reset();assert(plusZone);assert.equal(goal,11);
+ console.log('MATCH POINTS OK: object-first 2, failed zone 0, same match zone, replay, 8+3 and 10+3 wins, new match positions and unaffected practice');
 }
 `,sandbox);

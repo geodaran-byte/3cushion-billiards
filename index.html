@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111c22"><title>3쿠션 시뮬레이터 V0.8.1</title><style>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111c22"><title>3쿠션 시뮬레이터 V0.8.2</title><style>
 *{box-sizing:border-box}html,body{margin:0;background:#10191d;color:#eef4f4;font-family:system-ui,sans-serif;min-height:100%;height:100%;overscroll-behavior:none}body{min-height:100dvh}main{height:100dvh;display:flex;align-items:center;justify-content:center;padding:3px;box-sizing:border-box}.layout{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(124px,17vw,220px);gap:5px;align-items:center}.boardcol{height:100%;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}.board{position:relative;width:min(100%,calc((100dvh - 6px)*1.87654321));aspect-ratio:3040/1620;border-radius:10px;overflow:hidden;background:#503623;box-shadow:0 6px 20px #0006}#table{display:block;width:100%;height:100%;touch-action:none}.panel{min-width:0;max-height:100%;width:100%;padding:8px;background:#1b2e36;border:1px solid #354a54;border-radius:10px;display:grid;gap:8px;align-content:center;overflow-y:auto;scrollbar-width:thin}.scores{display:grid;grid-template-columns:1fr 1fr;gap:4px}.score{min-width:0;border:1px solid #3c5159;border-radius:6px;padding:5px 6px;display:flex;flex-direction:column;align-items:center;background:#18272e;line-height:1.1}.score.active{border-color:#e5bc70;background:#343b36}.score span:first-child{display:flex;align-items:center;gap:3px;font-size:12px;white-space:nowrap}.score small{display:none}.num{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #aaa}.white{background:white}.yellow{background:#ffd34b}.status{font-size:11px;line-height:1.3;display:grid;gap:3px;text-align:center;min-height:26px}.status #message{overflow-wrap:anywhere}.status #count{color:#e5bc70;font-variant-numeric:tabular-nums}.panel button,dialog button,select{font:inherit;color:#edf4f5;border:1px solid #4b6169;background:#263b43;border-radius:6px;padding:7px 9px;cursor:pointer;touch-action:manipulation}.panel button:disabled,input:disabled,select:disabled{opacity:.48;cursor:default}.panel button.primary,dialog button.primary{background:#e5bc70;color:#251e14;font-weight:800;border-color:#e5bc70}.panel button:active{filter:brightness(1.15)}.power{display:grid;gap:3px;font-size:12px}.powerhead{display:flex;align-items:center;justify-content:space-between;gap:2px}.power input{width:100%;min-width:0;margin:0;accent-color:#e5bc70;touch-action:pan-y}.poweroutput{color:#e5bc70;font-weight:700;font-variant-numeric:tabular-nums}.tiprow{display:flex;flex-direction:column;align-items:center;gap:3px}.tiprow canvas{display:block;width:clamp(72px,12vw,112px);height:auto;aspect-ratio:1;touch-action:none;cursor:crosshair}.tiptext{display:flex;align-items:center;gap:5px;font-size:11px;color:#b6c6cb;white-space:nowrap}.tiptext button{padding:2px 5px;font-size:10px}.fine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.fine button{padding:5px 0;font-size:12px;min-height:28px}.shotbutton{min-height:40px;font-size:17px!important}.tools{display:grid;grid-template-columns:1fr 1fr;gap:3px}.tools button{font-size:11px;padding:5px 0;min-height:26px}.hint{color:#e5bc70;font-size:10px;text-align:center}.hint:empty{display:none}.overlay{position:absolute;inset:0;display:none;place-items:center;background:#0009;text-align:center}.overlay.show{display:grid}.overlay div{background:#14262e;padding:20px;border:1px solid #e5bc70;border-radius:12px}.overlay h2{margin:0 0 12px}.overlay button{font:inherit;color:#251e14;background:#e5bc70;font-weight:800;border:0;border-radius:8px;padding:9px 14px}dialog{width:min(92vw,360px);border-radius:12px;border:1px solid #53666d;background:#1b2e36;color:#edf4f5;padding:15px}dialog::backdrop{background:#000a}dialog h2{margin:0 0 10px;font-size:18px}.settings{display:grid;gap:8px}.settings label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}.settings input{accent-color:#e5bc70}.settings select{min-width:105px}.settings .check{justify-content:flex-start}.settings .row{display:grid;grid-template-columns:1fr 1fr;gap:5px}.help{font-size:12px;color:#a8bcc4;line-height:1.5;margin:8px 0 0}
 @media (orientation:landscape) and (max-height:550px){main{padding:2px}.layout{gap:3px;grid-template-columns:minmax(0,1fr) clamp(110px,15vw,138px)}.board{width:min(100%,calc((100dvh - 4px)*1.87654321));border-radius:7px}.panel{gap:4px;padding:4px;border-radius:7px}.score{padding:2px 3px;gap:1px}.score span:first-child{font-size:10px}.num{font-size:18px}.status{font-size:10px;gap:1px;min-height:23px}.power{font-size:11px;gap:1px}.tiprow{gap:1px}.tiprow canvas{width:74px}.tiptext{font-size:9px;gap:3px}.tiptext button{padding:2px 4px;font-size:9px}.fine{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}.fine button{font-size:10px;min-height:25px;padding:3px 0}.shotbutton{min-height:33px;font-size:15px!important;padding:3px!important}.tools button{font-size:10px;padding:4px 0;min-height:23px}.hint{font-size:9px}}
 @media (orientation:landscape) and (max-height:320px){.panel{gap:2px;padding:3px}.tiprow canvas{width:62px}.score{padding:1px 3px}.num{font-size:16px}.fine button{min-height:22px}.shotbutton{min-height:30px}.tools button{min-height:22px}.hint{display:none}}
@@ -66,7 +66,7 @@ body{background:transparent}.board,.replay-board{background:#132029;box-shadow:0
 .practice-panel.editing .practice-details{color:#c8f4e2;font-weight:650}
 .practice-panel.editing .shotbutton{grid-column:1/-1}
 @media(orientation:portrait){.practice-panel.editing .practice-tools{grid-column:1/-1}.practice-panel.editing .tools{grid-template-columns:repeat(2,minmax(0,1fr))}.practice-panel #freePracticeBtn{grid-column:auto}}
-</style></head><body><main><div class="layout"><div class="boardcol"><div class="board"><canvas id="table" width="1520" height="810" aria-label="당구대, 터치 또는 마우스로 조준"></canvas><div id="end" class="overlay"><div><h2 id="winner"></h2><button id="again">다시 시작</button></div></div></div></div><aside class="panel" id="panel"><div class="scores"><div class="score active" id="p0"><span><i class="dot white"></i><span id="playerLabel">나</span> <small id="i0"></small></span><span class="num" id="s0">0</span></div><div class="score" id="p1"><span><i class="dot yellow"></i><span id="opponent">AI</span> <small id="i1"></small></span><span class="num" id="s1">0</span></div></div><div class="status"><span id="message" aria-live="polite"></span><span id="count">쿠션 0 · 목적구 0/2</span></div><label class="power"><span class="powerhead">파워 <output class="poweroutput" id="pv">24%</output></span><input aria-label="샷 파워" id="power" type="range" min="5" max="100" step="any" value="24"></label><div class="tiprow"><canvas id="tip" width="180" height="180" aria-label="당점 선택: 위 밀어치기, 아래 끌어치기, 진행 방향 기준 정회전·역회전"></canvas><div class="tiptext"><strong id="tipname" title="첫 쿠션 진행 방향 기준: 정회전은 진행을 돕는 회전, 역회전은 진행을 거스르는 회전">중앙 당점</strong><button id="center" aria-label="당점 초기화">중앙</button></div></div><div class="fine"><button id="left2" aria-label="왼쪽 1도">−1°</button><button id="left" aria-label="왼쪽 0.1도">−.1°</button><button id="right" aria-label="오른쪽 0.1도">+.1°</button><button id="right2" aria-label="오른쪽 1도">+1°</button></div><div class="thick-tools" id="thickTools" hidden><button id="thin" title="1적구 조준 두께를 1/8 줄임">얇게</button><button id="thick" title="1적구 조준 두께를 1/8 늘림">두껍게</button><button id="flip" title="같은 두께로 반대 면 조준">반대면</button></div><button class="primary shotbutton" id="shoot">샷!</button><div class="practice-details" id="practiceReadout" hidden></div><div class="practice-tools" id="practiceTools" hidden><button id="repeat">같은 배치</button><button id="reference">기준샷</button><button id="editLayout">공 배치</button><button id="traceToggle" aria-pressed="true" class="on">예상선 ON</button></div><div class="tools"><button id="freePracticeBtn">자유 연습장</button><button id="fullscreen">전체화면</button><button id="openSettings">설정</button><button id="matchGuideToggle" class="match-guide" aria-pressed="true">예상선 ON</button><button id="practiceBtn" class="mode-btn" hidden>연습 모드</button><button id="replayBtn" disabled>샷 분석</button></div><div class="hint" id="aiinfo" aria-live="polite"></div></aside></div></main><dialog id="settings"><h2>3쿠션 시뮬레이터 V0.8.1</h2><div class="settings"><label>상대<select id="mode"><option value="ai">AI</option><option value="local">2인 대전</option><option value="practice">연습 모드</option></select></label><label>AI 수준<select id="level"><option value="easy">초급</option><option value="normal" selected>중급</option><option value="hard">고급</option></select></label><div class="rules"><strong>11점 이상 승리</strong><span>일반 1점 · 선쿠션 2점 · 플러스존 +1점</span><span>수구의 중심이 지름 30cm 플러스존을 지나고 3쿠션 성공 시, 샷당 +1점. 매 경기 위치 변경.</span></div><label class="check"><input type="checkbox" id="guide" checked> 대전 예상 궤적</label><p class="help">당점에 따라 힘과 회전을 배분합니다. 예상선은 조준 중 수구의 쿠션·목적구 접촉 합계 2회까지 표시합니다. 목적구 직접 조준 시 가상 수구 겹침과 두께(%)도 표시합니다.</p><div class="audioSettings"><label class="volumeRow" for="volume"><span>효과음</span><output id="volumeValue" for="volume">70%</output></label><input id="volume" type="range" min="0" max="100" step="5" value="70" aria-label="효과음 음량"><label class="check"><input type="checkbox" id="mute"> 소리 끄기</label><div class="soundTests"><button type="button" id="testCue" aria-label="큐 타격음 미리 듣기">큐 타격</button><button type="button" id="testBall" aria-label="첫 적구 타격음 미리 듣기">첫 적구</button><button type="button" id="testRail" aria-label="쿠션 충돌음 미리 듣기">쿠션</button><button type="button" id="testScore" aria-label="득점 환호와 박수 미리 듣기">환호·박수</button></div></div><div class="row"><button id="reset">새 게임</button><button id="closeSettings" class="primary">닫기</button></div></div><p class="help">두 번째 목적구까지 수구가 쿠션 3회 이상 접촉하면 득점. 스마트폰은 가로 전체화면을 권장합니다. PC: ← →, Shift로 1° 조준, 스페이스로 샷.</p></dialog><dialog id="practiceDialog" class="practice-dialog"><h2>3쿠션 연습</h2><div class="settings"><label>연습 코스<select id="drill"><option value="free">자유 배치 · 공 3개 직접 이동</option><optgroup label="실전 배치 · 뒤돌리기"><option value="back1">뒤돌리기 1 · 얇은 두께</option><option value="back2">뒤돌리기 2 · 긴 거리</option></optgroup><optgroup label="실전 배치 · 앞돌리기"><option value="front1">앞돌리기 1 · 기본</option><option value="front2">앞돌리기 2 · 긴 거리</option></optgroup><optgroup label="실전 배치 · 옆돌리기"><option value="side1">옆돌리기 1 · 기본</option><option value="side2">옆돌리기 2 · 두꺼운 두께</option></optgroup><optgroup label="실전 배치 · 대회전"><option value="big1">대회전 1 · 4쿠션</option><option value="big2">대회전 2 · 4쿠션</option></optgroup><optgroup label="파이브앤하프 (장–단–장)"><option value="five50">50 − 30 = 20 · 기본</option><option value="five40">40 − 20 = 20 · 출발 변경</option><option value="five30">50 − 20 = 30 · 도착 변경</option></optgroup><optgroup label="플러스투 (단–장–장)"><option value="plus7">2 + 5 = 7 · 기본</option><option value="plus6">2 + 4 = 6 · 도착 변경</option></optgroup></select></label><p class="help" id="drillHelp"></p><label class="check"><input id="practiceGuide" type="checkbox" checked> 예상 궤적 (노란 점선)</label><label class="check"><input id="practiceActual" type="checkbox" checked> 실제 궤적 (녹색 실선)</label><p class="help">예상선은 조준 중 접촉 2회까지, 목적구 직접 조준 시 가상 수구 겹침과 두께(%)도 표시합니다. 실제 궤적은 별도로 표시할 수 있습니다.</p><div class="row"><button id="backMatch">대전 모드</button><button id="startPractice" class="primary">연습 시작</button></div><button id="closePractice">닫기</button></div><p class="help">눈금: 파랑=출발, 노랑=1쿠션 조준, 초록=3쿠션 도착. 기준샷은 이 게임의 물리에 맞춘 보정 예시입니다. 실제 당구대에선 힘·당점·쿠션에 따라 달라집니다. 시스템 코스는 세 번째 쿠션 목표 도달, 실전 배치와 자유 연습은 정식 3쿠션 득점을 성공으로 판정합니다. 실전 배치에서는 빨간 공을 먼저 맞히는 기준 경로를 연습하세요.</p></dialog>
+</style></head><body><main><div class="layout"><div class="boardcol"><div class="board"><canvas id="table" width="1520" height="810" aria-label="당구대, 터치 또는 마우스로 조준"></canvas><div id="end" class="overlay"><div><h2 id="winner"></h2><button id="again">다시 시작</button></div></div></div></div><aside class="panel" id="panel"><div class="scores"><div class="score active" id="p0"><span><i class="dot white"></i><span id="playerLabel">나</span> <small id="i0"></small></span><span class="num" id="s0">0</span></div><div class="score" id="p1"><span><i class="dot yellow"></i><span id="opponent">AI</span> <small id="i1"></small></span><span class="num" id="s1">0</span></div></div><div class="status"><span id="message" aria-live="polite"></span><span id="count">쿠션 0 · 목적구 0/2</span></div><label class="power"><span class="powerhead">파워 <output class="poweroutput" id="pv">24%</output></span><input aria-label="샷 파워" id="power" type="range" min="5" max="100" step="any" value="24"></label><div class="tiprow"><canvas id="tip" width="180" height="180" aria-label="당점 선택: 위 밀어치기, 아래 끌어치기, 진행 방향 기준 정회전·역회전"></canvas><div class="tiptext"><strong id="tipname" title="첫 쿠션 진행 방향 기준: 정회전은 진행을 돕는 회전, 역회전은 진행을 거스르는 회전">중앙 당점</strong><button id="center" aria-label="당점 초기화">중앙</button></div></div><div class="fine"><button id="left2" aria-label="왼쪽 1도">−1°</button><button id="left" aria-label="왼쪽 0.1도">−.1°</button><button id="right" aria-label="오른쪽 0.1도">+.1°</button><button id="right2" aria-label="오른쪽 1도">+1°</button></div><div class="thick-tools" id="thickTools" hidden><button id="thin" title="1적구 조준 두께를 1/8 줄임">얇게</button><button id="thick" title="1적구 조준 두께를 1/8 늘림">두껍게</button><button id="flip" title="같은 두께로 반대 면 조준">반대면</button></div><button class="primary shotbutton" id="shoot">샷!</button><div class="practice-details" id="practiceReadout" hidden></div><div class="practice-tools" id="practiceTools" hidden><button id="repeat">같은 배치</button><button id="reference">기준샷</button><button id="editLayout">공 배치</button><button id="traceToggle" aria-pressed="true" class="on">예상선 ON</button></div><div class="tools"><button id="freePracticeBtn">자유 연습장</button><button id="fullscreen">전체화면</button><button id="openSettings">설정</button><button id="matchGuideToggle" class="match-guide" aria-pressed="true">예상선 ON</button><button id="practiceBtn" class="mode-btn" hidden>연습 모드</button><button id="replayBtn" disabled>샷 분석</button></div><div class="hint" id="aiinfo" aria-live="polite"></div></aside></div></main><dialog id="settings"><h2>3쿠션 시뮬레이터 V0.8.2</h2><div class="settings"><label>상대<select id="mode"><option value="ai">AI</option><option value="local">2인 대전</option><option value="practice">연습 모드</option></select></label><label>AI 수준<select id="level"><option value="easy">초급</option><option value="normal" selected>중급</option><option value="hard">고급</option></select></label><div class="rules"><strong>11점 이상 승리</strong><span>일반 1점 · 선쿠션 2점 · 플러스존 +1점</span><span>수구의 중심이 지름 30cm 플러스존을 지나고 3쿠션 성공 시, 샷당 +1점. 매 경기 위치 변경.</span></div><label class="check"><input type="checkbox" id="guide" checked> 대전 예상 궤적</label><p class="help">당점에 따라 힘과 회전을 배분합니다. 예상선은 조준 중 수구의 쿠션·목적구 접촉 합계 2회까지 표시합니다. 목적구 직접 조준 시 가상 수구 겹침과 두께(%)도 표시합니다.</p><div class="audioSettings"><label class="volumeRow" for="volume"><span>효과음</span><output id="volumeValue" for="volume">70%</output></label><input id="volume" type="range" min="0" max="100" step="5" value="70" aria-label="효과음 음량"><label class="check"><input type="checkbox" id="mute"> 소리 끄기</label><div class="soundTests"><button type="button" id="testCue" aria-label="큐 타격음 미리 듣기">큐 타격</button><button type="button" id="testBall" aria-label="첫 적구 타격음 미리 듣기">첫 적구</button><button type="button" id="testRail" aria-label="쿠션 충돌음 미리 듣기">쿠션</button><button type="button" id="testScore" aria-label="득점 환호와 박수 미리 듣기">환호·박수</button></div></div><div class="row"><button id="reset">새 게임</button><button id="closeSettings" class="primary">닫기</button></div></div><p class="help">두 번째 목적구까지 수구가 쿠션 3회 이상 접촉하면 득점. 스마트폰은 가로 전체화면을 권장합니다. PC: ← →, Shift로 1° 조준, 스페이스로 샷.</p></dialog><dialog id="practiceDialog" class="practice-dialog"><h2>3쿠션 연습</h2><div class="settings"><label>연습 코스<select id="drill"><option value="free">자유 배치 · 공 3개 직접 이동</option><optgroup label="실전 배치 · 뒤돌리기"><option value="back1">뒤돌리기 1 · 얇은 두께</option><option value="back2">뒤돌리기 2 · 긴 거리</option></optgroup><optgroup label="실전 배치 · 앞돌리기"><option value="front1">앞돌리기 1 · 기본</option><option value="front2">앞돌리기 2 · 긴 거리</option></optgroup><optgroup label="실전 배치 · 옆돌리기"><option value="side1">옆돌리기 1 · 기본</option><option value="side2">옆돌리기 2 · 두꺼운 두께</option></optgroup><optgroup label="실전 배치 · 대회전"><option value="big1">대회전 1 · 4쿠션</option><option value="big2">대회전 2 · 4쿠션</option></optgroup><optgroup label="파이브앤하프 (장–단–장)"><option value="five50">50 − 30 = 20 · 기본</option><option value="five40">40 − 20 = 20 · 출발 변경</option><option value="five30">50 − 20 = 30 · 도착 변경</option></optgroup><optgroup label="플러스투 (단–장–장)"><option value="plus7">2 + 5 = 7 · 기본</option><option value="plus6">2 + 4 = 6 · 도착 변경</option></optgroup></select></label><p class="help" id="drillHelp"></p><label class="check"><input id="practiceGuide" type="checkbox" checked> 예상 궤적 (노란 점선)</label><label class="check"><input id="practiceActual" type="checkbox" checked> 실제 궤적 (녹색 실선)</label><p class="help">예상선은 조준 중 접촉 2회까지, 목적구 직접 조준 시 가상 수구 겹침과 두께(%)도 표시합니다. 실제 궤적은 별도로 표시할 수 있습니다.</p><div class="row"><button id="backMatch">대전 모드</button><button id="startPractice" class="primary">연습 시작</button></div><button id="closePractice">닫기</button></div><p class="help">눈금: 파랑=출발, 노랑=1쿠션 조준, 초록=3쿠션 도착. 기준샷은 이 게임의 물리에 맞춘 보정 예시입니다. 실제 당구대에선 힘·당점·쿠션에 따라 달라집니다. 시스템 코스는 세 번째 쿠션 목표 도달, 실전 배치와 자유 연습은 정식 3쿠션 득점을 성공으로 판정합니다. 실전 배치에서는 빨간 공을 먼저 맞히는 기준 경로를 연습하세요.</p></dialog>
 <dialog id="replayDialog" aria-labelledby="replayTitle">
  <div class="replay-head"><h2 id="replayTitle">샷 분석 · 다시보기</h2><button id="replayClose">경기로 돌아가기</button></div>
  <div class="replay-layout">
@@ -721,17 +721,106 @@ function paintCue(c,b,a,gap=R+19,opacity=1){
  cuePart(c,tipX-5,tipX,6.5,6.2,[[0,'#20475b'],[.42,'#54a6c4'],[1,'#143c53']]);
  c.restore()
 }
-function paintPlusZone(c,z,passed=false){
+// A tiny original, canvas-drawn animal mascot. Its identity is derived
+// only from zone position, so it remains stable during the game and replay.
+// Artwork is behind the moving balls and clipped to the unchanged scoring circle.
+function plusMascotKind(z){return ((Math.floor(z.x*97)^Math.floor(z.y*137))>>>0)%3}
+const PLUS_MASCOTS=['고양이','토끼','곰'];
+let zoneRewardAt=null;
+function plusZoneVisual(s,t){
+ if(!s||!s.zoneHit||s.zoneHitAt==null||t<s.zoneHitAt)return {state:'ready',elapsed:0};
+ const scoredAt=s.point?((s.contactHits||s.events||[]).find(h=>(h.type===undefined||h.type==='hit')&&h.mask!==0&&!(h.mask&(1<<h.obj)))?.t??Infinity):Infinity;
+ const scored=scoredAt<=t;return {state:scored?'earned':'passed',elapsed:Math.max(0,t-(scored?scoredAt:s.zoneHitAt))}
+}
+function mascotOval(c,x,y,rx,ry,fill,stroke=null,w=4){
+ c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fillStyle=fill;c.fill();
+ if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}
+}
+function mascotSpark(c,x,y,r,fill){
+ c.beginPath();c.moveTo(x,y-r);c.quadraticCurveTo(x+r*.16,y-r*.16,x+r,y);c.quadraticCurveTo(x+r*.16,y+r*.16,x,y+r);c.quadraticCurveTo(x-r*.16,y+r*.16,x-r,y);c.quadraticCurveTo(x-r*.16,y-r*.16,x,y-r);c.closePath();c.fillStyle=fill;c.fill()
+}
+function paintZoneMascot(c,kind,state,elapsed,clock){
+ const happy=state!=='ready',blink=!happy&&clock%5.1>4.97;
+ const bounce=happy?-9*Math.sin(Math.PI*clamp(elapsed/.45,0,1)):0;
+ const fur=['#ffcd8c','#fff5f1','#cf9f7d'][kind],light=['#ffe2b7','#fffefd','#e7c5a6'][kind],outline=['#79533d','#9f7381','#654d43'][kind],inner=['#eea6a0','#f5b5c4','#e6b1a0'][kind];
+ c.save();c.translate(0,-35+bounce);c.lineCap='round';c.lineJoin='round';
+ // Round silhouette and deliberately oversized ears remain readable even
+ // when the entire 300-mm zone is only a few dozen screen pixels across.
+ for(const sign of [-1,1]){
+  if(kind===0){
+   c.beginPath();c.moveTo(sign*68,-14);c.quadraticCurveTo(sign*73,-52,sign*58,-77);c.quadraticCurveTo(sign*30,-74,sign*14,-45);c.closePath();c.fillStyle=fur;c.fill();c.strokeStyle=outline;c.lineWidth=5;c.stroke();
+   c.beginPath();c.moveTo(sign*57,-33);c.lineTo(sign*56,-63);c.quadraticCurveTo(sign*39,-58,sign*24,-43);c.closePath();c.fillStyle=inner;c.fill()
+  }else if(kind===1){
+   c.save();c.translate(sign*35,-43);c.rotate(sign*.16);mascotOval(c,0,-19,21,38,fur,outline,4.5);mascotOval(c,0,-20,11,27,inner);c.restore()
+  }else{
+   mascotOval(c,sign*54,-43,27,27,fur,outline,4.5);mascotOval(c,sign*54,-43,15,15,inner)
+  }
+ }
+ mascotOval(c,0,8,73,53,radial(c,-25,-25,4,0,8,86,[[0,light],[1,fur]]),outline,5);
+ // Paws peek out below the face; no tall body obscures the table.
+ mascotOval(c,-40,47,19,13,light,outline,3.5);mascotOval(c,40,47,19,13,light,outline,3.5);
+ if(kind===0){
+  c.strokeStyle='#d79863';c.lineWidth=7;c.beginPath();c.moveTo(-15,-41);c.lineTo(-12,-29);c.moveTo(0,-44);c.lineTo(0,-29);c.moveTo(15,-41);c.lineTo(12,-29);c.stroke()
+ }
+ if(kind===2)mascotOval(c,0,24,32,22,'#f7e2cb');
+ for(const sign of [-1,1]){
+  const x=sign*28;
+  if(happy||blink){
+   c.beginPath();c.moveTo(x-9,3);c.quadraticCurveTo(x,happy?-10:7,x+9,3);c.strokeStyle='#493842';c.lineWidth=5;c.stroke()
+  }else{
+   mascotOval(c,x,0,8.5,11,'#493842');mascotOval(c,x-2,-3,2.6,3.4,'#fffaf4')
+  }
+  mascotOval(c,sign*48,20,12,7,'#ed9c9caa');
+  if(kind===0){c.strokeStyle=outline;c.lineWidth=2.4;c.beginPath();c.moveTo(sign*53,8);c.lineTo(sign*68,4);c.moveTo(sign*53,14);c.lineTo(sign*69,15);c.stroke()}
+ }
+ mascotOval(c,0,15,7.5,4.8,'#a96971');
+ if(happy){
+  c.beginPath();c.moveTo(-13,25);c.quadraticCurveTo(0,46,13,25);c.closePath();c.fillStyle='#9c5462';c.fill();mascotOval(c,0,33,6,3,'#ffb1ba')
+ }else{
+  c.beginPath();c.moveTo(0,19);c.quadraticCurveTo(-5,29,-13,24);c.moveTo(0,19);c.quadraticCurveTo(5,29,13,24);c.strokeStyle='#69494b';c.lineWidth=3.4;c.stroke()
+ }
+ c.restore()
+}
+function paintPlusZone(c,z,state='ready',elapsed=0,clock=0){
  if(!z)return;
- c.save();c.beginPath();c.arc(z.x,z.y,PLUS_RADIUS,0,TAU);
- c.fillStyle=passed?'#f1c56c48':'#65dcf044';c.fill();
- c.strokeStyle=passed?'#ffdd86':'#a0f3fc';c.lineWidth=5;c.stroke();
- const wz=c.canvas?.clientWidth||cv.clientWidth||760,font=clamp(9*3040/wz,43,64);c.textAlign='center';c.textBaseline='middle';c.font='bold '+font+'px system-ui';c.fillStyle='#e8fdff';
- c.lineWidth=6;c.strokeStyle='#12313dcc';c.strokeText('플러스존',z.x,z.y-25);c.fillText('플러스존',z.x,z.y-25);
- c.font='bold '+Math.max(58,font)+'px system-ui';c.fillStyle=passed?'#ffdb89':'#b8fbff';c.strokeText(passed?'통과':'＋1',z.x,z.y+33);c.fillText(passed?'통과':'＋1',z.x,z.y+33);c.restore()
+ const active=state!=='ready',earned=state==='earned',kind=plusMascotKind(z);
+ c.save();c.translate(z.x,z.y);
+ c.beginPath();c.arc(0,0,PLUS_RADIUS,0,TAU);
+ c.fillStyle=radial(c,-30,-45,10,0,0,PLUS_RADIUS,active?[[0,'#ffe7ad85'],[1,'#e6b55545']]:[[0,'#c8f8f166'],[1,'#65dcf029']]);c.fill();
+ // Clip every decorative mark to the true 30cm scoring region.
+ c.save();c.clip();
+ const pulse=active?Math.max(0,1-elapsed/.8):0;
+ if(active){
+  c.strokeStyle=earned?'#fff0ac':'#ffe8a8bb';c.lineWidth=4+5*pulse;c.beginPath();c.arc(0,0,134-9*pulse,0,TAU);c.stroke();
+ }
+ for(let i=0;i<6;i++){
+  const a=(i+.2)*TAU/6,r=active?114+pulse*8:113;
+  const x=Math.cos(a)*r,y=Math.sin(a)*r;
+  if(y>48)continue;
+  mascotSpark(c,x,y,active?9+6*pulse:5.5,active?'#fff5ca':'#d9fff5b8')
+ }
+ paintZoneMascot(c,kind,state,elapsed,clock);
+ const wz=(typeof c.canvas?.clientWidth==='number'&&c.canvas.clientWidth)||cv.clientWidth||760;
+ c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+ c.font='900 64px system-ui';c.lineWidth=6;c.strokeStyle='#203a43';c.fillStyle=active?'#fff0bb':'#f1fffc';
+ const big=state==='passed'?'통과':'+1';
+ c.strokeText(big,0,67);c.fillText(big,0,67);
+ c.font='bold '+clamp(8*3040/wz,35,43)+'px system-ui';c.lineWidth=4;c.fillStyle=active?'#ffe8ac':'#d7fdf8';
+ const small=earned?'보너스!':'플러스존';c.strokeText(small,0,113);c.fillText(small,0,113);
+ c.restore();
+ c.strokeStyle=active?'#ffdb8a':'#a0f3fc';c.lineWidth=active?7:5;c.beginPath();c.arc(0,0,PLUS_RADIUS-c.lineWidth/2,0,TAU);c.stroke();
+ c.restore()
+}
+function livePlusZoneVisual(){
+ if(shot)return plusZoneVisual(shot,shot.t);
+ if(zoneRewardAt!==null){
+  const elapsed=(last-zoneRewardAt)/1000;
+  if(elapsed>=0&&elapsed<1.25)return {state:'earned',elapsed};
+ }
+ return {state:'ready',elapsed:0}
 }
 function draw(){
- updateTipName();paintTable(ctx);if(!isPractice())paintPlusZone(ctx,plusZone,!!shot?.zoneHit);drawPractice();drawMatchForecast();
+ updateTipName();paintTable(ctx);if(!isPractice()){const v=livePlusZoneVisual();paintPlusZone(ctx,plusZone,v.state,v.elapsed,last/1000)}drawPractice();drawMatchForecast();
  if(!shot&&!over&&!thinking&&!editMode&&!practiceFinished){paintCue(ctx,balls[turn],angle)}
  else if(shot&&shot.cueVisual&&shot.t<.105){
   const v=shot.cueVisual,t=shot.t/.105;paintCue(ctx,v,v.a,R+7+24*t,1-t)
@@ -975,11 +1064,11 @@ update=function(){
  }syncPracticeControls();syncReplayButton()
 };
 reset=function(){
- clearReplayHistory();clearPractice();priorReset();if(isPractice()){stats={attempts:0,success:0};practiceBase=null;resetPracticeLayout(true)}else matchMode=mode;update();
+ zoneRewardAt=null;clearReplayHistory();clearPractice();priorReset();if(isPractice()){stats={attempts:0,success:0};practiceBase=null;resetPracticeLayout(true)}else matchMode=mode;update();
 };
 shoot=function(a,p,x,y){
  if(shot||over||replayView||editMode)return;
- clearPrediction();priorShoot(a,p,x,y);
+ zoneRewardAt=null;clearPrediction();priorShoot(a,p,x,y);
  if(shot){
   recordStart(shot);startReplayRecord(shot,{a,p,x,y});
   if(isPractice()){previousTrace=null;stats.attempts++;$('message').textContent='연습 샷 진행 중';update()}
@@ -987,7 +1076,7 @@ shoot=function(a,p,x,y){
 };
 finish=function(){
  if(shot)finishReplayRecord(shot);
- if(!isPractice()){clearPrediction();priorFinish();return}let s=shot;shot=null;traceSample(s,true);previousTrace=s;practiceFinished=true;const result=practiceOutcome(s);if(result.ok)stats.success++;$('message').textContent=result.text;$('count').textContent='쿠션 '+s.rails+' · '+(s.point?'3쿠션 득점':'목적구 '+countBits(s.mask)+'/2');update()
+ if(!isPractice()){if(shot?.point&&shot.zoneHit)zoneRewardAt=last;clearPrediction();priorFinish();return}let s=shot;shot=null;traceSample(s,true);previousTrace=s;practiceFinished=true;const result=practiceOutcome(s);if(result.ok)stats.success++;$('message').textContent=result.text;$('count').textContent='쿠션 '+s.rails+' · '+(s.point?'3쿠션 득점':'목적구 '+countBits(s.mask)+'/2');update()
 };
 function drawTrace(s,color,dashed,withNumbers){
  if(!s?.trace?.length)return;const pos=isPosition(),hits=s.contactHits||[],second=pos?hits.find(h=>h.mask!==0&&!(h.mask&(1<<h.obj))):null,cutoff=second?.t??Infinity,trace=s.trace.filter(h=>h.t<=cutoff);if(second)trace.push({x:second.x,y:second.y});ctx.save();ctx.strokeStyle=color;ctx.lineWidth=6;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash(dashed?[24,17]:[]);ctx.beginPath();trace.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.stroke();ctx.setLineDash([]);
@@ -1257,7 +1346,7 @@ function jumpReplay(dir){
 }
 function drawReplay(){
  const v=replayView;if(!v?.rec)return;const rec=v.rec,c=replayCtx,bs=replayBallsAt(rec,v.t);
- paintTable(c);paintPlusZone(c,rec.zone,rec.zoneHitAt!==null&&rec.zoneHitAt!==undefined&&v.t>=rec.zoneHitAt);
+ paintTable(c);const zv=plusZoneVisual(rec,v.t);paintPlusZone(c,rec.zone,zv.state,zv.elapsed,v.t);
  if($('replayPath').checked){
   const path=rec.path.filter(p=>p.t<=v.t+1e-8),b=bs[rec.cue];
   c.save();c.beginPath();c.rect(0,0,W,H);c.clip();c.strokeStyle='#80efbd';c.lineWidth=6;c.lineCap='round';c.lineJoin='round';c.setLineDash([]);c.beginPath();
